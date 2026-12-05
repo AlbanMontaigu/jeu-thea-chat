@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="thea-build" content="20261205-2320-689315">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#f4b97a">
+  <meta name="apple-mobile-web-app-title" content="Trouve le chat">
+  <meta name="format-detection" content="telephone=no">
+  <title>Trouve le chat</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="menu">
+  <!-- Barre du haut : boutons du kit (rangés dedans) + les 5 cases des chats à trouver -->
+  <header class="bar">
+    <div class="kit"></div>
+    <div id="slots" class="slots"></div>
+  </header>
+
+  <main class="stage">
+    <!-- Le tableau : hauteur pleine, glisse horizontalement s'il est plus large que l'écran -->
+    <div id="view" class="view">
+      <div id="board" class="board"><img id="bg" alt="" draggable="false"></div>
+    </div>
+    <!-- Menu : les tableaux en grandes miniatures -->
+    <section id="menu" class="screen"><div class="cards"></div></section>
+    <!-- Fin : rejouer (nouveau tirage) ou changer de tableau -->
+    <section id="end" class="screen hidden">
+      <button id="again" aria-label="Rejouer"><svg viewBox="0 0 100 100"><path d="M36 24 L78 50 L36 76 Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/></svg></button>
+      <div class="cards"></div>
+    </section>
+  </main>
+
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/Draggable.min.js"></script>
+  <script src="vendor/InertiaPlugin.min.js"></script>
+  <script src="vendor/MotionPathPlugin.min.js"></script>
+  <script src="vendor/howler.core.min.js"></script>
+  <script src="vendor/confetti.browser.js"></script>
+  <script src="thea-kit.js"></script>
+  <script src="content.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+# Trouve le chat (jeu de Théa)
+
+Pas encore en ligne (app Coolify, sous-domaine et entrée dans l'accueil : à faire par Clawd). Le genre « Find the Cat » : un grand tableau peint, très détaillé (gens, objets), où 5 chats sont cachés ; on les tape pour les trouver. 2 tableaux : la cour du café (`cour`) et le marché de Noël (`marche`). Règles, contenu, état : `README.md`.
+
+## Fichiers (où chercher)
+
+- `game.js` : **moteur** — état (`state` : `screen` menu/play/end, `key`, `cats`, `found`, `drag`, `bounds`, `hintCat`, `scope`), tirage (`box`, `draw`), mise en page (`layout`, `center`), chats (`place` : `.cat` + `.hit` + `.ring`), écrans (`menu`, `play`, `end`), tapes (`tap`, `ripple`, `found`, `fly`), indices (`armHint`, `hint`), fête (`fete`). Test : `window.__chat`.
+- `content.js` : **contenu** — `CHATS` (autocollants : taille, `pose`, `k`), `SCENES` (tableaux : `hides` = cachettes en % de l'image), `SETTINGS` (nombre, échelle, zones de tape, indices, couleurs).
+- `style.css` : barre du haut (kit + 5 cases), tableau, menu, fin.
+- `art/<tableau>/bg.webp` (2560×1429, q72) + `thumb.webp` ; `art/chats/*.webp` (12 chats détourés, 360 px).
+- `art-src/` (gitignoré) : consignes et images Gemini d'origine (`bg.png` retenu, `bg-v*.png` écartés : chevaux de manège, tête de lion sur la fontaine), planche `spr/chats1.png`.
+- `tools/` : `play-check.js` (test), `shot.js` (captures), `gemini-img.py` / `cutout.py` (copies de `jeu-thea-cherche`), `make-sounds.py`, `make-icons.js`.
+- `sounds/` : miaou ×3, pop, fête (synthèse, aucune voix). `sw.js` : hors ligne (`FILES` = tout ce qui est servi). `thea-kit.js` : copie du kit, ne pas modifier ici.
+
+## Règles du moteur
+
+- Le tableau garde ses proportions et prend **toute la hauteur** sous la barre ; plus large que l'écran (portrait, téléphone, 4:3) → il glisse au doigt (Draggable `type: 'x'`, inertie, bornes) ; plus étroit → centré. Une tape = `onClick` de Draggable (`minimumMovement` 8) : un glisser ne trouve jamais de chat.
+- Rien n'est posé sur le tableau : boutons du kit (`TheaKit.dock`) et cases des chats sont dans la barre. `.view` a `z-index: 0` et Draggable `zIndexBoost: false` (sinon le tableau passe devant l'écran de fin).
+- Tirage : 5 cachettes et 5 robes différentes, pose compatible (`p` de la cachette ∋ `pose` du chat), miroir au hasard, zones de tape (carré ≥ `SETTINGS.hit` % de la hauteur ≈ 12 vmin) jamais l'une sur l'autre.
+- Taille d'un chat = `s` (cachette, perspective) × `SETTINGS.scale` × `k` (chat). « Tête qui dépasse » (`peek`) : bas de l'image posé sur l'arête (`y`).
+- Tout ce qu'un écran lance passe par `own()` et meurt au changement d'écran (`clearScope`). Attentes : `gsap.delayedCall`.
+- Indices : lueur large à 15 s sans trouver, resserrée à 30 s, le tableau glisse vers le chat s'il est hors de l'écran (un appui du doigt arrête ce glissement).
+- Liens : `#s=cour` / `#s=marche` (tableau direct, pour le portail) ; `#s=cour&all=1` met un chat sur **chaque** cachette (pour vérifier les cachettes).
+
+## Ajouter un tableau
+
+Consignes Gemini comme `art-src/cour/bg.txt` (liste explicite : aucun animal, ni statue, ni fontaine à tête de lion, ni manège à chevaux), `python3 tools/gemini-img.py art-src/X/bg.png --ratio 16:9 < bg.txt` (hors sandbox), regarder l'image, webp 2560 + thumb 640, entrée dans `SCENES` (cachettes mesurées sur une grille de l'image), `sw.js`, puis `node tools/shot.js /tmp/chat-shots 1920x1072:X:all` et regarder chaque chat.
+
+## Tester (obligatoire avant mise en ligne)
+
+- `node tools/play-check.js 2>&1 | tail -20` : parties complètes au doigt (2 tableaux × 1280×800, 800×1280, 412×915 : mise en page, tape à côté, glisser, 5 trouvailles, vignettes, fête, ▶️ = nouveau tirage), menu, indices. `--only cour --size 412x915` pour un cas.
+- `node tools/shot.js /tmp/chat-shots` : menu + début de partie paysage/portrait + 3 chats trouvés ; modes `start|all|found3|end` (`taille:tableau:mode`).
+- Dans un test, une tape synthétique suivie aussitôt d'un appui : l'appui est ignoré → laisser ~0,5 s entre deux gestes, et glisser à `timeScale(1)`.
+
+## Mise en ligne
+
+Pas encore d'app Coolify (Clawd). Ensuite : `python3 ../jeux-thea/tools/build.py .`, commit, `git push`, `python3 ~/.openclaw/scripts/coolify-deploy.py chat`.
+
+<!-- COMMUN:DEBUT (bloc synchronisé depuis jeux-thea/docs/CLAUDE-commun.md, ne pas éditer ici) -->
+## Consignes communes aux jeux de Théa
+
+> Bloc synchronisé : source `jeux-thea/docs/CLAUDE-commun.md`. **Ne pas le modifier dans un jeu** : modifier la source, puis `python3 ../jeux-thea/tools/sync.py` (depuis un jeu) ou `python3 tools/sync.py` (depuis `jeux-thea`).
+> Référence complète : `docs/FRAMEWORK.md` (copie synchronisée dans chaque dépôt). **La lire par section** (sommaire en tête), jamais en entière sans raison.
+
+### Pour qui
+Théa, **3 ans**, sur tablette. Elle ne lit pas.
+
+### Règles de conception (Alban, non négociables) → FRAMEWORK § 3
+- **Aucun texte à lire**, tout passe par l'image, l'animation et le geste.
+- **Pas de voix de synthèse** (ni `speechSynthesis`, ni voix générée). Bruitages permis, mais le jeu reste compréhensible son coupé.
+- **Jamais un bouton posé sur un élément de jeu**, ni un élément sur un autre (contrôlé par test).
+- **Pas d'échec** : une erreur fait gigoter l'objet ou dire « non » au guide, rien de plus.
+- **Gestes réalistes** : en versant, le récipient d'arrivée est en dessous ; le four s'allume avant d'enfourner ; etc.
+- **Chaque geste a un résultat visible.** Déplacer un objet = le **glisser** à sa place ; une tape seule ne déplace qu'en **mode facile** (bouton pour les parents). Les gestes qui sont des tapes dans la vie (couper, casser l'œuf, appuyer sur un bouton) restent des tapes (Alban, 29/11/2026).
+- Grandes cibles (≈ 12 vmin min.), retour immédiat à chaque tape, aide visuelle si rien ne se passe (≈ 10 s).
+
+### Pile technique → FRAMEWORK § 2, 5, 6
+- **HTML + CSS + SVG + JS pur**, `<script>` classiques, pas de modules, pas d'outil de construction, pas de React/Vue.
+- **GSAP 3.15.1** (cœur + Draggable + InertiaPlugin + MotionPathPlugin + Flip) pour toute animation qui réagit à l'enfant, tout enchaînement et tout glisser-déposer. Optionnels : Physics2DPlugin, MorphSVGPlugin.
+- **Howler.js 2.2.4** pour les bruitages, **canvas-confetti 1.9.4** pour la fête de fin.
+- Bibliothèques **copiées dans `vendor/`**, jamais chargées depuis un CDN (hors ligne + Cloudflare Access). Ajouter les nouveaux fichiers à `sw.js`.
+- Phaser / KAPLAY / PixiJS : non (KAPLAY seulement pour un futur jeu d'action). Rive / Lottie : non.
+- Kit commun `thea-kit.js` : **source dans `jeux-thea`**, copie dans chaque jeu, **jamais modifiée dans un jeu** (FRAMEWORK § 9).
+
+### Économie de tokens (obligatoire) → FRAMEWORK § 12
+1. Lire ce fichier, puis seulement la section utile de `docs/FRAMEWORK.md`.
+2. **Ne jamais lire en entier** un fichier de contenu (dessins, recettes, tableaux) : `grep -n` puis lire autour.
+3. **Ne jamais ouvrir `vendor/`, `node_modules/`.**
+4. **Ne jamais réécrire ce que la pile fait** : glisser → Draggable ; enchaînement → `gsap.timeline()` ; attente → `gsap.delayedCall()` ; déplacement dans le DOM → Flip ; son → Howler. Un `pointermove` fait main ou des `setTimeout` en cascade = signal d'alerte.
+5. Éditions ciblées, jamais réécrire un fichier entier. Un sujet par modification.
+6. **Tests ciblés, pas de bout en bout par réflexe** (règle d'or d'Alban, 28/11/2026) : une fonction ajoutée ou corrigée se teste *spécifiquement* (`--only <id>`, l'écran ou le geste touché). La suite complète (`play-check.js` sans filtre, `overlap-check.js` toutes tailles) **seulement pour un gros changement** (moteur, kit commun, mise en page, migration). Toujours ne lire que la fin (`… 2>&1 | tail -20`).
+7. Le contenu est déclaratif : ajouter une recette ou un tableau ne touche pas au moteur.
+8. Mettre à jour README + partie spécifique de ce `CLAUDE.md` quand la structure change.
+
+### Tests et mise en ligne → FRAMEWORK § 10, 11
+- **Aucune mise en ligne sans tests verts** (dernière ligne `VERDICT: OK`) : les tests *ciblés* sur ce qui a changé suffisent pour une petite modif (règle 6). `playwright-core` est installé dans `~/thea-jeux/node_modules` (Chrome : `/Applications/Google Chrome.app`).
+- Les nouveaux dessins restent à valider par Alban sur la tablette.
+- **Numéro de build** : après toute modification, avant le commit, `python3 ../jeux-thea/tools/build.py` (jamais de numéro ni de `VERSION` à la main) → FRAMEWORK § 11.
+- Commits en français, messages courts et parlants. Dépôts publics : jamais de secret, jamais `deploy.py` (local, gitignoré).
+
+### Mise en ligne sur Coolify → FRAMEWORK § 11
+Tous les sites tournent sur **Coolify (Dedibox), projet `thea`**, derrière Cloudflare Access `*.montaigu.org`. **Un `git push` ne met jamais en ligne** (pas de webhook). Se lance **depuis le Mac mini** (les scripts passent par l'accès SSH root à la Dedibox ; l'API HTTP de Coolify répond 403, ne pas l'essayer).
+
+Deux modes, selon le site (la commande exacte est dans la partie propre au jeu, plus haut) :
+- **Coolify construit depuis GitHub** (cuisine, habille, veto, dessine) : tests verts → `python3 ../jeux-thea/tools/build.py .` → commit → `git push` → `python3 ~/.openclaw/scripts/coolify-deploy.py <app>`. Le script attend la fin et affiche `✅ Déploiement terminé` ; il déploie **le dernier commit poussé**, donc un oubli de push = ancienne version en ligne.
+- **Script local `deploy.py`** (accueil `jeux-thea`, `cherche`) : tests verts → `build.py` → commit → `git push` (sauvegarde) → `python3 deploy.py`. Il empaquette les fichiers de sa liste `FILES` (un nouveau fichier servi doit y entrer) et refuse si le numéro de build n'est pas à jour.
+
+Vérifier (un `curl` public tombe sur la page Access, 302, ça ne prouve rien) :
+- `python3 ~/.openclaw/scripts/coolify-deploy.py --list` : nom, uuid et statut de chaque app.
+- `python3 ~/.openclaw/scripts/dedibox.py exec "docker ps --format '{{.Image}} {{.Status}}' | grep <uuid>"` : en mode GitHub, l'image porte le **SHA du commit** déployé (`<uuid>:<sha>`), à comparer à `git rev-parse HEAD`. En mode `deploy.py` (tag `latest`), regarder un fichier dans le conteneur (`docker exec <conteneur> grep … /usr/share/nginx/html/index.html`).
+- Côté tablette, le kit affiche 🔄 si le numéro de build du serveur a changé.
+
+Hors de portée d'une session de jeu (c'est le travail de Clawd) : créer l'app Coolify d'un nouveau jeu, l'ingress cloudflared, le CNAME, l'accès Cloudflare. Un nouveau jeu sans app Coolify → le demander, ne pas improviser.
+<!-- COMMUN:FIN -->
