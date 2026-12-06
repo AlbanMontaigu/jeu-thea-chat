@@ -7,7 +7,8 @@ const { chromium } = require('playwright-core');
 const ROOT = path.resolve(__dirname, '..');
 const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/chromium'].find(p => fs.existsSync(p));
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
-const ONLY = arg('--only', 'cour,marche').split(',');
+const KEYS = require('vm').runInNewContext(fs.readFileSync(path.join(ROOT, 'content.js'), 'utf8') + ';Object.keys(SCENES)');   // tous les tableaux
+const ONLY = arg('--only', KEYS.join(',')).split(',');
 const SIZES = arg('--size', '1280x800,1024x768,800x1280,412x915,915x412').split(',').map(s => s.split('x').map(Number));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wav': 'audio/wav', '.png': 'image/png', '.webp': 'image/webp' };
 const N = 10;
@@ -127,7 +128,7 @@ const srv = http.createServer((req, res) => {
 
     t(await until(page, () => document.querySelectorAll('canvas').length > 0, null, 3000), `${L1} confettis`);
     t(await until(page, () => __chat.state.screen === 'end' && !document.querySelector('#end').classList.contains('hidden'), null, 5000), `${L1} écran de fin`);
-    t((await R(page, '#end .card')).length === 2, `${L1} fin : 2 vignettes de tableaux`);
+    t((await R(page, '#end .card')).length === KEYS.length, `${L1} fin : ${KEYS.length} vignettes de tableaux`);
     t((await R(page, '.cat')).length === 0, `${L1} fin : plus aucun chat sur le tableau`);
 
     // ▶️ : nouvelle partie, nouveau tirage
@@ -158,18 +159,30 @@ const srv = http.createServer((req, res) => {
   }
 
   async function menuAndHints() {
-    // menu : 2 tableaux, une tape lance la partie
+    // menu : tous les tableaux (grandes miniatures, dans l'écran, sans chevauchement), une tape lance la partie
     let { ctx, page, errors } = await open('', [1280, 800]);
     let I = await info(page);
     t(I.screen === 'menu', '[menu] sans #s = menu');
     const cards = await R(page, '#menu .card');
-    t(cards.length === 2 && cards.every(c => c.w >= 0.12 * 800), `[menu] 2 grandes miniatures (${cards.length})`);
+    t(cards.length === KEYS.length && cards.every(c => c.w >= 0.12 * 800), `[menu] ${KEYS.length} grandes miniatures (${cards.length})`);
     t((await R(page, '.bar .tk-btn')).every(r => !cards.some(c => inter(r, c))), '[menu] boutons hors des miniatures');
     await page.mouse.click(cards[1].left + cards[1].w / 2, cards[1].top + cards[1].h / 2); await wait(200);
     I = await info(page);
     t(I.screen === 'play' && I.key === 'marche', `[menu] tape sur la 2e miniature = marché (${I.key})`);
     t(errors.length === 0, `[menu] pas d'erreur JS ${errors.join(' | ')}`);
     await ctx.close();
+    // menu et écran de fin à chaque taille : toutes les miniatures dans l'écran, ≥ 12 vmin, ni l'une sur l'autre, ni sous un bouton
+    for (const [w, h] of SIZES) {
+      ({ ctx, page, errors } = await open('', [w, h]));
+      for (const scr of ['menu', 'end']) {
+        if (scr === 'end') { await page.evaluate(() => { __chat.play('cour'); }); await wait(300); await page.evaluate(() => { document.body.dataset.screen = 'end'; document.querySelector('#end').classList.remove('hidden'); document.querySelector('#menu').classList.add('hidden'); }); await wait(200); }
+        const L = `[${scr} ${w}x${h}]`, cs = await R(page, `#${scr} .card`), btns = await R(page, `.bar .tk-btn, #${scr} #again`);
+        const bar = (await R(page, '.bar'))[0];
+        t(cs.length === KEYS.length && cs.every(c => c.left >= 0 && c.right <= w && c.top >= bar.bottom - 0.5 && c.bottom <= h && Math.min(c.w, c.h) >= 0.12 * Math.min(w, h)), `${L} ${cs.length} miniatures dans l'écran, assez grandes`);
+        t(cs.every((a, i) => cs.every((b, j) => i >= j || !inter(a, b))) && btns.every(r => !cs.some(c => inter(r, c))), `${L} miniatures sans chevauchement`);
+      }
+      await ctx.close();
+    }
 
     // aide au téléphone portrait : rien ne vient seul ; après 10 s le bouton 👆 bouge ; une tape dessus = lueur centrée sur un chat restant
     ({ ctx, page, errors } = await open('#s=cour', [412, 915]));

@@ -1,11 +1,13 @@
 /* Mode hors ligne : garde tous les fichiers du jeu en cache.
    VERSION suit le numéro de build : écrite par jeux-thea/tools/build.py, jamais à la main. */
-const VERSION = 'chat-20261206-1915-459b29';
+const VERSION = 'chat-20261206-2220-03638c';
 const FILES = [
   './', './index.html', './style.css', './content.js', './game.js', './thea-kit.js',
   './vendor/gsap.min.js', './vendor/MotionPathPlugin.min.js',
   './vendor/howler.core.min.js', './vendor/confetti.browser.js',
   './art/cour/bg-l.webp', './art/cour/bg-p.webp', './art/cour/thumb.webp', './art/marche/bg-l.webp', './art/marche/bg-p.webp', './art/marche/thumb.webp',
+  './art/plage/bg-l.webp', './art/plage/bg-p.webp', './art/plage/thumb.webp', './art/chambre/bg-l.webp', './art/chambre/bg-p.webp', './art/chambre/thumb.webp', './art/potager/bg-l.webp', './art/potager/bg-p.webp', './art/potager/thumb.webp',
+  './art/port/bg-l.webp', './art/port/bg-p.webp', './art/port/thumb.webp', './art/camping/bg-l.webp', './art/camping/bg-p.webp', './art/camping/thumb.webp',
   './art/chats/argente.webp', './art/chats/blanc-boule.webp', './art/chats/blanc.webp', './art/chats/calico.webp', './art/chats/chartreux.webp',
   './art/chats/chaton-creme.webp', './art/chats/chaton-noir.webp', './art/chats/chaton-roux.webp', './art/chats/chaton-siamois.webp', './art/chats/chaton.webp',
   './art/chats/creme-marche.webp', './art/chats/creme.webp', './art/chats/ecaille-couche.webp', './art/chats/ecaille.webp', './art/chats/gris-blanc.webp',

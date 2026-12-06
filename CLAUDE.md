@@ -1,6 +1,6 @@
 # Trouve le chat (jeu de Théa)
 
-En ligne sur chat.montaigu.org. Le genre « Find the Cat » : un grand tableau peint, très détaillé (gens, objets), où 10 chats sont cachés ; on les tape pour les trouver. 2 tableaux : la cour du café (`cour`) et le marché de Noël (`marche`). Règles, contenu, état : `README.md`.
+En ligne sur chat.montaigu.org. Le genre « Find the Cat » : un grand tableau peint, très détaillé (gens, objets), où 10 chats sont cachés ; on les tape pour les trouver. 7 tableaux (clé = dossier `art/<clé>/`) : cour du café (`cour`), marché de Noël (`marche`), plage (`plage`), chambre de jouets (`chambre`), potager d'automne (`potager`), port de pêche (`port`), camping en forêt (`camping`). Règles, contenu, état : `README.md`.
 
 ## Fichiers (où chercher)
 
@@ -23,15 +23,15 @@ En ligne sur chat.montaigu.org. Le genre « Find the Cat » : un grand tableau p
 - `resize` (rotation, plein écran) → `relayout` : image de l'orientation, recadrage, `rearrange` replace les chats restants (mêmes robes ; au pire une robe change si aucune cachette visible ne l'accepte), les trouvés restent trouvés.
 - Tout ce qu'un écran lance passe par `own()` et meurt au changement d'écran (`clearScope`). Attentes : `gsap.delayedCall`.
 - Indices : lueur large (`glow1` vmin) à 15 s sans trouver, resserrée à 30 s.
-- Liens : `#s=cour` / `#s=marche` (tableau direct, pour le portail) ; `#s=cour&all=1` met un chat sur **chaque** cachette visible (pour vérifier les cachettes).
+- Liens : `#s=<clé>` (tableau direct, pour le portail : un raccourci emoji par tableau) ; `#s=cour&all=1` met un chat sur **chaque** cachette visible (pour vérifier les cachettes).
 
 ## Ajouter un tableau
 
-Consignes Gemini comme `art-src/cour/bg.txt` (liste explicite : aucun animal, ni statue, ni fontaine à tête de lion, ni manège à chevaux), `python3 tools/gemini-img.py art-src/X/bg.png --ratio 16:9 < bg.txt` puis portrait `--ratio 2:3 --ref art-src/X/bg.png < bg-p.txt` (hors sandbox), regarder les images, webp (`bg-l` 2560, `bg-p` 1600) + thumb 640, entrée dans `SCENES` (`l` et `p`, ≥ 16 cachettes chacune, mesurées sur une grille de l'image, au centre plutôt qu'aux bords rognés : haut/bas en paysage téléphone, gauche/droite en portrait téléphone), `sw.js`, puis `node tools/shot.js /tmp/chat-shots 1280x800:X:all 800x1280:X:all` et regarder chaque chat.
+Consignes Gemini comme `art-src/cour/bg.txt` (liste explicite : aucun animal, ni statue, ni fontaine à tête de lion, ni manège à chevaux), `python3 tools/gemini-img.py art-src/X/bg.png --ratio 16:9 < bg.txt` puis portrait `--ratio 2:3 --ref art-src/X/bg.png < bg-p.txt` (hors sandbox), regarder les images, webp (`bg-l` 2560, `bg-p` 1600) + thumb 640, entrée dans `SCENES` (`l` et `p`, ≥ 16 cachettes chacune, mesurées sur une grille de l'image, au centre plutôt qu'aux bords rognés : haut/bas en paysage téléphone, gauche/droite en portrait téléphone), `sw.js`, puis `node tools/shot.js /tmp/chat-shots 1280x800:X:all 800x1280:X:all` et regarder chaque chat, puis un raccourci emoji dans le portail (`jeux-thea/index.html`). Le menu et la fin lisent `SCENES` (rien d'autre à toucher ; grille en `style.css`, prévue pour 7–8 tableaux).
 
 ## Tester (obligatoire avant mise en ligne)
 
-- `node tools/play-check.js 2>&1 | tail -20` : 40 tirages + une partie complète au doigt par tableau × taille (1280×800, 1024×768, 800×1280, 412×915, 915×412 : cover sans déformation, barre de 10 cases, tape à côté, glisser sans effet, 3 trouvailles, **rotation** en pleine partie, 7 trouvailles, chat absent après trouvaille, fête, ▶️ = nouveau tirage), menu, aide (bouton 👆). `--only cour --size 412x915` pour un cas, `--hints` pour menu + aide seuls (~5 min la suite).
+- `node tools/play-check.js 2>&1 | tail -20` : 40 tirages + une partie complète au doigt par tableau × taille (1280×800, 1024×768, 800×1280, 412×915, 915×412 : cover sans déformation, barre de 10 cases, tape à côté, glisser sans effet, 3 trouvailles, **rotation** en pleine partie, 7 trouvailles, chat absent après trouvaille, fête, ▶️ = nouveau tirage), menu et fin à chaque taille (une miniature par tableau de `SCENES`, dans l'écran, sans chevauchement), aide (bouton 👆). `--only cour --size 412x915` pour un cas, `--hints` pour menu + aide seuls (~15 min la suite avec 7 tableaux).
 - `node tools/shot.js /tmp/chat-shots` : menu + début, 3 trouvés et `all` en paysage/portrait ; modes `start|all|found3|end` (`taille:tableau:mode`).
 
 ## Mise en ligne

@@ -41,18 +41,20 @@ body:not([data-screen="play"]) .bar .tk-help { visibility: hidden; }   /* bouton
 .screen { position: absolute; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; gap: 5vmin; padding: 4vmin; }
 #menu { background: radial-gradient(circle at 50% 40%, #fff6ea, #f6d6b0); }
 #end { background: rgba(255, 244, 228, .72); }
-.cards { display: flex; gap: 5vmin; align-items: center; justify-content: center; }
+.cards { display: flex; flex-wrap: wrap; gap: 3vmin; align-items: center; justify-content: center; }   /* 7 tableaux : 4 + 3 (paysage), 2 par rangée (portrait) */
 .card { border-radius: 3vmin; overflow: hidden; background: #fff; padding: 1.2vmin; box-shadow: 0 1vmin 3vmin rgba(90, 50, 20, .3); }
 .card img { display: block; border-radius: 2vmin; width: 100%; }
-#menu .card { width: min(42vw, 70vh); }
-#end .card { width: min(26vw, 36vh); }
+#menu .card { width: min(21vw, 34vh); padding: 1vmin; }
+#end .cards { max-width: 66vw; }
+#end .card { width: min(16vw, 24vh); padding: .8vmin; }
 #again { width: 30vmin; height: 30vmin; border-radius: 50%; background: #ff8a4c; box-shadow: 0 1.2vmin 0 #d9612a, 0 2vmin 4vmin rgba(90, 50, 20, .35); flex: none; }
 #again svg { width: 60%; height: 60%; margin-left: 6%; }
 @media (orientation: portrait) {
   .bar { height: 20vmin; }   /* place pour 2 rangées de 5 cases si une seule ne tient pas */
   .slots { padding: 1.6vmin 0; }
   .screen, .cards { flex-direction: column; }
-  #menu .card { width: min(80vw, 38vh); }
-  #end .card { width: min(40vw, 22vh); }
-  #end .cards { flex-direction: row; }
+  #menu .cards { flex-direction: row; }
+  #menu .card { width: min(42vw, 17vh); }
+  #end .cards { flex-direction: row; max-width: none; }
+  #end .card { width: min(28vw, 14vh); }
 }
