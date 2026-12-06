@@ -57,11 +57,12 @@ const CHATS = {
 const SCENES = {
   cour: {
     bgc: '#d9a27c',
+    teinte: 'saturate(.8) contrast(.9) brightness(.98) sepia(.12)',   // soleil chaud
     l: { w: 2560, h: 1429, hides: [   // paysage (bg-l.webp)
-      { id: 'toit', x: 28, y: 6.2, s: 4.4, p: 'sit lie walk' },   // faîte du toit de tuiles
-      { id: 'rebord-g', x: 27.5, y: 29.7, s: 5.5, p: 'sit lie walk' },   // haut du mur bleu, sous la fenêtre de la fille
-      { id: 'rebord-d', x: 78.4, y: 29.4, s: 4.2, p: 'sit lie' },   // bout du rebord, après les pots
-      { id: 'mur-fond', x: 72.8, y: 28.6, s: 4.5, p: 'sit lie peek' },   // haut du mur blanc du fond
+      { id: 'toit', x: 28, y: 6.2, s: 3.8, p: 'sit lie walk' },   // faîte du toit de tuiles
+      { id: 'rebord-g', x: 27.5, y: 29.7, s: 4.2, p: 'sit lie walk' },   // haut du mur bleu, sous la fenêtre de la fille
+      { id: 'rebord-d', x: 78.4, y: 29.4, s: 3.8, p: 'sit lie' },   // bout du rebord, après les pots
+      { id: 'mur-fond', x: 72.8, y: 28.6, s: 3.8, p: 'sit lie peek' },   // haut du mur blanc du fond
       { id: 'figuier', x: 59.8, y: 40.7, s: 5, p: 'lie' },   // branche du figuier
       { id: 'panier-velo', x: 62.6, y: 59.5, s: 4.2, p: 'peek' },   // panier du vélo
       { id: 'pot-citron', x: 23.6, y: 61.4, s: 5.5, p: 'sit peek' },   // bord du grand pot du citronnier
@@ -72,8 +73,8 @@ const SCENES = {
       { id: 'chaise-g', x: 23, y: 83.4, s: 7.5, p: 'sit lie' },   // chaise vide (table de la lectrice)
       { id: 'sol-g', x: 30.5, y: 84.8, s: 8, p: 'sit lie walk' },   // carrelage entre les tables
       { id: 'sol-d', x: 59.5, y: 91.5, s: 6.8, p: 'sit lie walk' },   // carrelage près des oranges
-      { id: 'balcon', x: 5.5, y: 29.5, s: 4.5, p: 'sit lie walk' },   // dalle du balcon de gauche, devant la rambarde
-      { id: 'rebord-milieu', x: 41.5, y: 29, s: 4, p: 'sit peek' },   // haut du mur bleu, entre les bougainvilliers et les feuilles du figuier
+      { id: 'balcon', x: 5.5, y: 29.5, s: 3.8, p: 'sit lie walk' },   // dalle du balcon de gauche, devant la rambarde
+      { id: 'rebord-milieu', x: 41.5, y: 29, s: 3.6, p: 'sit peek' },   // haut du mur bleu, entre les bougainvilliers et les feuilles du figuier
       { id: 'marche-haut', x: 86.5, y: 43, s: 4.5, p: 'sit lie' },   // marche du haut de l'escalier, entre la rampe et un pot
       { id: 'fourche-figuier', x: 51.5, y: 55.5, s: 5, p: 'sit lie' },   // fourche du tronc du figuier
       { id: 'caisse-bouteilles', x: 40, y: 65.8, s: 5, p: 'peek' },   // bord de la caisse de bouteilles près des cageots
@@ -84,13 +85,13 @@ const SCENES = {
       { id: 'sol-centre', x: 50, y: 83.5, s: 6, p: 'sit lie walk' },   // sol entre la chaise vide et la table du couple
     ] },
     p: { w: 1600, h: 2385, hides: [   // portrait repeint (bg-p.webp)
-      { id: 'toit-tuiles', x: 33, y: 8.3, s: 4, p: 'sit lie walk' },   // bas du toit de tuiles, au-dessus de la fenêtre de la fillette
-      { id: 'rebord-fillette', x: 29, y: 21.7, s: 4, p: 'sit' },   // rebord de la fenêtre, à gauche de la fillette
-      { id: 'jardiniere-balcon', x: 20, y: 23, s: 4.5, p: 'peek' },   // derrière la jardinière de géraniums du balcon
-      { id: 'rebord-petite-fenetre', x: 69, y: 24.5, s: 3.5, p: 'sit' },   // rebord de la petite fenêtre du fond à droite
+      { id: 'toit-tuiles', x: 33, y: 8.3, s: 3, p: 'sit lie walk' },   // bas du toit de tuiles, au-dessus de la fenêtre de la fillette
+      { id: 'rebord-fillette', x: 29, y: 21.7, s: 3, p: 'sit' },   // rebord de la fenêtre, à gauche de la fillette
+      { id: 'jardiniere-balcon', x: 20, y: 23, s: 3.8, p: 'peek' },   // derrière la jardinière de géraniums du balcon
+      { id: 'rebord-petite-fenetre', x: 69, y: 24.5, s: 2.8, p: 'sit' },   // rebord de la petite fenêtre du fond à droite
       { id: 'haut-mur-jardin', x: 78, y: 21.2, s: 2.8, p: 'sit lie walk peek' },   // haut du mur blanc du jardin, sous le linge
-      { id: 'muret-pots-gauche', x: 33, y: 30.5, s: 4, p: 'sit lie walk' },   // dessus du muret, entre les pots de fleurs
-      { id: 'muret-pots-centre', x: 54.5, y: 30.9, s: 4, p: 'sit lie walk' },   // dessus du muret, sous la fenêtre de la grand-mère
+      { id: 'muret-pots-gauche', x: 33, y: 30.5, s: 3.4, p: 'sit lie walk' },   // dessus du muret, entre les pots de fleurs
+      { id: 'muret-pots-centre', x: 54.5, y: 30.9, s: 3.4, p: 'sit lie walk' },   // dessus du muret, sous la fenêtre de la grand-mère
       { id: 'fourche-figuier', x: 61, y: 44.5, s: 4.5, p: 'sit' },   // fourche du tronc du figuier
       { id: 'branche-figuier', x: 75.5, y: 41.2, s: 4.5, p: 'sit lie' },   // grosse branche du figuier, près des figues
       { id: 'rebord-fenetre-bleue', x: 73.5, y: 55.2, s: 4.5, p: 'sit' },   // rebord de la fenêtre du mur bleu, entre les deux pots
@@ -110,6 +111,7 @@ const SCENES = {
   },
   marche: {
     bgc: '#3c4f78',
+    teinte: 'saturate(.72) contrast(.88) brightness(.9) sepia(.08)',   // crépuscule sous la neige
     l: { w: 2560, h: 1429, hides: [   // paysage (bg-l.webp)
       { id: 'jardiniere-1', x: 3.6, y: 30.7, s: 4.5, p: 'sit lie peek' },   // jardinières enneigées
       { id: 'jardiniere-2', x: 29.7, y: 30.6, s: 4.3, p: 'sit lie peek' },
@@ -140,8 +142,8 @@ const SCENES = {
       { id: 'sol-paves', x: 54, y: 86.5, s: 7, p: 'sit lie walk' },   // pavés libres entre la charrette de marrons et le bonhomme de neige
     ] },
     p: { w: 1600, h: 2385, hides: [   // portrait repeint (bg-p.webp)
-      { id: 'cheminee-milieu', x: 53.5, y: 18.3, s: 2.1, p: 'sit' },   // haut de la cheminée en briques de la maison du milieu
-      { id: 'cheminee-pignon', x: 61.5, y: 18, s: 2.6, p: 'sit' },   // haut de la cheminée derrière le grand pignon
+      { id: 'cheminee-milieu', x: 53.5, y: 18.3, s: 1.6, p: 'sit' },   // haut de la cheminée en briques de la maison du milieu
+      { id: 'cheminee-pignon', x: 61.5, y: 18, s: 1.8, p: 'sit' },   // haut de la cheminée derrière le grand pignon
       { id: 'rebord-fenetre-haute', x: 28.5, y: 27, s: 2.8, p: 'sit' },   // rebord enneigé de la petite fenêtre haute de la maison jaune
       { id: 'jardiniere-lucarne', x: 42.8, y: 26.1, s: 2.8, p: 'sit lie peek' },   // jardinière sous la fenêtre du haut de la maison blanche
       { id: 'jardiniere-pignon', x: 65.4, y: 26.7, s: 2.8, p: 'sit lie peek' },   // jardinière sous la fenêtre éclairée du grand pignon
@@ -166,6 +168,7 @@ const SCENES = {
   },
   plage: {
     bgc: '#e8c98a',
+    teinte: 'saturate(.85) contrast(.9) brightness(1.02) sepia(.1)',   // plein soleil
     l: { w: 2560, h: 1429, hides: [   // paysage (bg-l.webp)
       { id: 'ponton', x: 31, y: 19.3, s: 2.8, p: 'sit lie walk' },   // planches du ponton, entre les promeneurs
       { id: 'tour', x: 62.5, y: 28.3, s: 4, p: 'sit lie' },   // plancher de la tour de surveillance
@@ -200,28 +203,28 @@ const SCENES = {
       { id: 'serviette-bleue', x: 59, y: 91, s: 7.5, p: 'sit lie walk' },   // grande serviette bleue
     ] },
     p: { w: 1600, h: 2385, hides: [   // portrait repeint (bg-p.webp)
-      { id: 'ponton', x: 66.5, y: 21.6, s: 2.5, p: 'sit lie walk' },   // planches du ponton du phare
-      { id: 'barque-loin', x: 79, y: 26.7, s: 3, p: 'sit lie' },   // barque blanche du fond
-      { id: 'barque-blanche', x: 70.6, y: 28.9, s: 3.2, p: 'sit lie' },   // banc de la barque blanche
-      { id: 'barque', x: 60.5, y: 31.6, s: 3.5, p: 'sit lie' },   // banc de la barque en bois
-      { id: 'sable-mer', x: 30, y: 36, s: 3.8, p: 'sit lie walk' },   // sable au bord de l'eau
-      { id: 'sable-drapeau', x: 70, y: 36.5, s: 3.8, p: 'sit lie walk' },   // sable près du drapeau rouge
-      { id: 'grand-rocher', x: 50, y: 37.5, s: 4, p: 'sit lie walk' },   // dessus du grand rocher plat
-      { id: 'rocher-d', x: 62.7, y: 39, s: 4, p: 'sit lie' },   // rocher de droite
-      { id: 'rocher-g', x: 35.5, y: 39.8, s: 4, p: 'sit lie' },   // rocher de gauche
-      { id: 'sable-g', x: 24, y: 41.6, s: 4.2, p: 'sit lie walk' },   // sable au-dessus des cabines
-      { id: 'tour', x: 86, y: 42.6, s: 4, p: 'sit lie' },   // plancher de la tour de surveillance
-      { id: 'sable-kiosque', x: 55, y: 44.5, s: 4.2, p: 'sit lie walk' },   // sable derrière le kiosque
-      { id: 'comptoir', x: 57.5, y: 53.2, s: 3.8, p: 'sit lie' },   // comptoir du kiosque à glaces
-      { id: 'panneau', x: 51.5, y: 55.7, s: 3.5, p: 'peek' },   // derrière le chevalet ardoise
-      { id: 'promenade', x: 69, y: 58, s: 4.5, p: 'sit lie walk' },   // dalles de la promenade, devant les planches de surf
-      { id: 'terrasse-rose', x: 36.5, y: 60.3, s: 4.2, p: 'sit lie' },   // terrasse en bois de la cabine rose
-      { id: 'terrasse-jaune', x: 26, y: 61, s: 4.2, p: 'sit lie' },   // terrasse en bois de la cabine jaune
-      { id: 'rocher-mur', x: 80.6, y: 63.8, s: 4.5, p: 'sit' },   // gros rocher au pied de la digue
-      { id: 'promenade-g', x: 44, y: 63.4, s: 4.5, p: 'sit lie walk' },   // dalles de la promenade, devant les cabines
-      { id: 'caisses', x: 90, y: 63.4, s: 4.5, p: 'sit lie peek' },   // dessus des caisses
-      { id: 'muret', x: 55, y: 65.6, s: 4.5, p: 'sit lie walk peek' },   // haut du muret de la digue
-      { id: 'muret-g', x: 18, y: 69, s: 5, p: 'sit lie walk' },   // haut du muret de gauche
+      { id: 'ponton', x: 66.5, y: 21.6, s: 1.3, p: 'sit lie walk' },   // planches du ponton du phare
+      { id: 'barque-loin', x: 79, y: 26.7, s: 1.4, p: 'sit lie' },   // barque blanche du fond
+      { id: 'barque-blanche', x: 70.6, y: 28.9, s: 1.5, p: 'sit lie' },   // banc de la barque blanche
+      { id: 'barque', x: 60.5, y: 31.6, s: 1.7, p: 'sit lie' },   // banc de la barque en bois
+      { id: 'sable-mer', x: 30, y: 36, s: 1.7, p: 'sit lie walk' },   // sable au bord de l'eau
+      { id: 'sable-drapeau', x: 70, y: 36.5, s: 1.7, p: 'sit lie walk' },   // sable près du drapeau rouge
+      { id: 'grand-rocher', x: 50, y: 37.5, s: 2, p: 'sit lie walk' },   // dessus du grand rocher plat
+      { id: 'rocher-d', x: 62.7, y: 39, s: 2, p: 'sit lie' },   // rocher de droite
+      { id: 'rocher-g', x: 35.5, y: 39.8, s: 2, p: 'sit lie' },   // rocher de gauche
+      { id: 'sable-g', x: 24, y: 41.6, s: 2.2, p: 'sit lie walk' },   // sable au-dessus des cabines
+      { id: 'tour', x: 86, y: 42.6, s: 2.2, p: 'sit lie' },   // plancher de la tour de surveillance
+      { id: 'sable-kiosque', x: 55, y: 44.5, s: 2.4, p: 'sit lie walk' },   // sable derrière le kiosque
+      { id: 'comptoir', x: 57.5, y: 53.2, s: 3.2, p: 'sit lie' },   // comptoir du kiosque à glaces
+      { id: 'panneau', x: 51.5, y: 55.7, s: 3, p: 'peek' },   // derrière le chevalet ardoise
+      { id: 'promenade', x: 69, y: 58, s: 3.6, p: 'sit lie walk' },   // dalles de la promenade, devant les planches de surf
+      { id: 'terrasse-rose', x: 36.5, y: 60.3, s: 3.4, p: 'sit lie' },   // terrasse en bois de la cabine rose
+      { id: 'terrasse-jaune', x: 26, y: 61, s: 3.4, p: 'sit lie' },   // terrasse en bois de la cabine jaune
+      { id: 'rocher-mur', x: 80.6, y: 63.8, s: 3.8, p: 'sit' },   // gros rocher au pied de la digue
+      { id: 'promenade-g', x: 44, y: 63.4, s: 3.8, p: 'sit lie walk' },   // dalles de la promenade, devant les cabines
+      { id: 'caisses', x: 90, y: 63.4, s: 3.8, p: 'sit lie peek' },   // dessus des caisses
+      { id: 'muret', x: 55, y: 65.6, s: 4, p: 'sit lie walk peek' },   // haut du muret de la digue
+      { id: 'muret-g', x: 18, y: 69, s: 4.4, p: 'sit lie walk' },   // haut du muret de gauche
       { id: 'serviette-jaune', x: 76, y: 78.5, s: 5, p: 'sit lie' },   // serviette jaune près du chapeau
       { id: 'sable-parasol', x: 32, y: 79, s: 5.5, p: 'sit lie walk' },   // sable à l'ombre du parasol orange
       { id: 'banc', x: 12.5, y: 79.4, s: 5.5, p: 'sit lie' },   // assise du banc
@@ -239,6 +242,7 @@ const SCENES = {
   },
   chambre: {
     bgc: '#f0d9b5',
+    teinte: 'saturate(.7) contrast(.85) brightness(1.02) sepia(.15)',   // pastel doux, intérieur
     l: { w: 2560, h: 1429, hides: [   // paysage (bg-l.webp)
       { id: 'etagere', x: 30.2, y: 21.3, s: 4, p: 'sit' },   // étagère du bas, entre les voitures et la fusée
       { id: 'armoire', x: 39.5, y: 26, s: 4.5, p: 'sit lie peek' },   // dessus de l'armoire, après la boîte verte
@@ -289,6 +293,7 @@ const SCENES = {
   },
   potager: {
     bgc: '#b18247',
+    teinte: 'saturate(.8) contrast(.9) brightness(.97) sepia(.25)',   // automne doré
     l: { w: 2560, h: 1429, hides: [   // paysage (bg-l.webp)
       { id: 'grenier', x: 70.3, y: 21.5, s: 3.2, p: 'sit lie' },   // foin du grenier de la grange
       { id: 'toit-cabane', x: 32, y: 23.5, s: 3.8, p: 'sit lie walk' },   // faîte du toit de la cabane
@@ -344,6 +349,7 @@ const SCENES = {
   },
   port: {
     bgc: '#b1ad9a',
+    teinte: 'saturate(.82) contrast(.9) brightness(.98) sepia(.06)',   // ciel clair, bord de mer
     l: { w: 2560, h: 1429, hides: [   // paysage (bg-l.webp)
       { id: 'toit-beige', x: 56, y: 15.8, s: 3, p: 'sit lie walk' },   // faîte du toit de la maison beige, à droite de l'église
       { id: 'quai-fond', x: 49, y: 32.5, s: 3.2, p: 'sit lie walk' },   // pavés du quai du haut, devant les tonneaux de la maison blanche
@@ -374,15 +380,15 @@ const SCENES = {
       { id: 'panier-rames', x: 54, y: 91.5, s: 5, p: 'peek' },   // bord du panier aux rames
     ] },
     p: { w: 1600, h: 2385, hides: [   // portrait repeint (bg-p.webp)
-      { id: 'toit-beige', x: 61, y: 20.2, s: 3, p: 'sit lie walk' },   // faîte du toit de la maison beige
-      { id: 'jetee-phare', x: 78, y: 24.7, s: 2.5, p: 'sit lie walk' },   // haut de la jetée du phare
-      { id: 'paves-marche', x: 53, y: 33, s: 3, p: 'sit lie walk' },   // pavés devant les tonneaux de l'étal de légumes
-      { id: 'tonneau-grue', x: 64.2, y: 33.7, s: 3.3, p: 'sit' },   // dessus des tonneaux près de la grue
-      { id: 'quai-haut', x: 40, y: 34, s: 3.5, p: 'sit lie walk' },   // pavés du quai du haut, après la terrasse
-      { id: 'quai-terrasse', x: 32, y: 40.5, s: 3.8, p: 'sit lie walk' },   // quai de la terrasse, au bord du mur
-      { id: 'ponton', x: 61, y: 41.8, s: 3.8, p: 'sit lie walk' },   // planches du ponton, entre deux promeneurs
-      { id: 'muret-droit', x: 92, y: 48, s: 3.2, p: 'sit lie walk' },   // haut du muret derrière les tonneaux
-      { id: 'tonneau-quai', x: 77, y: 51.3, s: 3.5, p: 'sit' },   // dessus d'un tonneau du quai de droite
+      { id: 'toit-beige', x: 61, y: 20.2, s: 2, p: 'sit lie walk' },   // faîte du toit de la maison beige
+      { id: 'jetee-phare', x: 78, y: 24.7, s: 1.6, p: 'sit lie walk' },   // haut de la jetée du phare
+      { id: 'paves-marche', x: 53, y: 33, s: 2, p: 'sit lie walk' },   // pavés devant les tonneaux de l'étal de légumes
+      { id: 'tonneau-grue', x: 64.2, y: 33.7, s: 2.2, p: 'sit' },   // dessus des tonneaux près de la grue
+      { id: 'quai-haut', x: 40, y: 34, s: 2.3, p: 'sit lie walk' },   // pavés du quai du haut, après la terrasse
+      { id: 'quai-terrasse', x: 32, y: 40.5, s: 2.8, p: 'sit lie walk' },   // quai de la terrasse, au bord du mur
+      { id: 'ponton', x: 61, y: 41.8, s: 2.8, p: 'sit lie walk' },   // planches du ponton, entre deux promeneurs
+      { id: 'muret-droit', x: 92, y: 48, s: 3, p: 'sit lie walk' },   // haut du muret derrière les tonneaux
+      { id: 'tonneau-quai', x: 77, y: 51.3, s: 3.2, p: 'sit' },   // dessus d'un tonneau du quai de droite
       { id: 'cordage-quai', x: 77.5, y: 55, s: 3.8, p: 'sit lie' },   // dessus du cordage du quai de droite
       { id: 'cabine-jaune', x: 68, y: 57.9, s: 3.5, p: 'sit lie' },   // toit de la cabine jaune
       { id: 'pont-bateau', x: 29, y: 61.4, s: 3.8, p: 'sit lie' },   // pont arrière du bateau à cabine blanche
@@ -404,6 +410,7 @@ const SCENES = {
   },
   camping: {
     bgc: '#86904a',
+    teinte: 'saturate(.78) contrast(.9) brightness(.95) sepia(.22)',   // fin de journée en forêt
     l: { w: 2560, h: 1429, hides: [   // paysage (bg-l.webp)
       { id: 'cheminee', x: 25.6, y: 12, s: 4, p: 'sit' },   // haut de la cheminée de la cabane
       { id: 'plateforme', x: 38, y: 16.2, s: 4, p: 'sit lie' },   // plancher de la cabane dans l'arbre
@@ -448,34 +455,35 @@ const SCENES = {
       { id: 'hamac-d', x: 84.5, y: 50.3, s: 2, p: 'lie' },   // creux du hamac de droite
       { id: 'herbe-tentes-g', x: 19, y: 50.5, s: 2.6, p: 'sit lie walk' },   // herbe entre la tente orange et la tente verte
       { id: 'herbe-tentes', x: 77, y: 58.5, s: 2.8, p: 'sit lie walk' },   // herbe entre la grande tente et les bûches
-      { id: 'souche', x: 48, y: 61.2, s: 2.6, p: 'sit lie walk' },   // dessus de la grosse souche
-      { id: 'canoe', x: 84, y: 64.5, s: 2.4, p: 'peek' },   // bord du canoë posé dans l'herbe
-      { id: 'table', x: 17, y: 66.3, s: 2.4, p: 'sit' },   // bord de la table de pique-nique, à côté des tasses
-      { id: 'banc-g', x: 14, y: 67.8, s: 2.6, p: 'sit lie' },   // bout du banc du fond
-      { id: 'banc-d', x: 38, y: 67.8, s: 2.8, p: 'sit lie walk' },   // bout droit du banc de devant
-      { id: 'herbe-tente', x: 62, y: 67, s: 2.4, p: 'sit lie walk' },   // herbe entre la chaise vide et la tente bleue
-      { id: 'chaise', x: 56.5, y: 68.8, s: 2.3, p: 'sit lie' },   // siège de la chaise pliante vide
-      { id: 'rondin-fond', x: 32.8, y: 76.6, s: 2.6, p: 'sit lie' },   // bout libre du rondin de gauche, près du feu
-      { id: 'rondin-feu', x: 58.5, y: 75.6, s: 2.6, p: 'sit lie' },   // rondin à droite du feu
-      { id: 'herbe-centre', x: 26, y: 79, s: 3, p: 'sit lie walk' },   // herbe entre les enfants et le feu
-      { id: 'herbe-mamie', x: 82.6, y: 79, s: 3, p: 'sit lie walk' },   // herbe entre la mamie et la fille aux jumelles
-      { id: 'rondin-bas', x: 65, y: 81.8, s: 3, p: 'sit' },   // bout libre du rondin de devant à droite
-      { id: 'rondin-homme', x: 43.5, y: 84.8, s: 3, p: 'sit' },   // bout libre du rondin de devant à gauche
-      { id: 'herbe-feu', x: 70.3, y: 84.8, s: 3, p: 'sit lie walk' },   // herbe devant le rondin, au-dessus de la nappe
-      { id: 'sac-couchage', x: 77.7, y: 86.6, s: 3, p: 'sit lie' },   // sac de couchage roulé
-      { id: 'glaciere', x: 31.5, y: 87.4, s: 3, p: 'sit' },   // couvercle de la glacière, à côté de la lanterne
-      { id: 'rocher', x: 13, y: 89.8, s: 3.5, p: 'sit lie walk' },   // dessus du gros rocher moussu
-      { id: 'panier', x: 58.4, y: 90, s: 2.6, p: 'peek' },   // bord du panier de pique-nique
-      { id: 'nappe', x: 81, y: 92.4, s: 3.2, p: 'sit lie walk' },   // coin libre de la nappe, à côté du sac de couchage
-      { id: 'rondin-bouilloire', x: 46, y: 92.8, s: 3.3, p: 'sit' },   // bout du rondin de la bouilloire
+      { id: 'souche', x: 48, y: 61.2, s: 3.2, p: 'sit lie walk' },   // dessus de la grosse souche
+      { id: 'canoe', x: 84, y: 64.5, s: 3, p: 'peek' },   // bord du canoë posé dans l'herbe
+      { id: 'table', x: 17, y: 66.3, s: 3, p: 'sit' },   // bord de la table de pique-nique, à côté des tasses
+      { id: 'banc-g', x: 14, y: 67.8, s: 3.2, p: 'sit lie' },   // bout du banc du fond
+      { id: 'banc-d', x: 38, y: 67.8, s: 3.5, p: 'sit lie walk' },   // bout droit du banc de devant
+      { id: 'herbe-tente', x: 62, y: 67, s: 3.2, p: 'sit lie walk' },   // herbe entre la chaise vide et la tente bleue
+      { id: 'chaise', x: 56.5, y: 68.8, s: 3, p: 'sit lie' },   // siège de la chaise pliante vide
+      { id: 'rondin-fond', x: 32.8, y: 76.6, s: 3.6, p: 'sit lie' },   // bout libre du rondin de gauche, près du feu
+      { id: 'rondin-feu', x: 58.5, y: 75.6, s: 3.6, p: 'sit lie' },   // rondin à droite du feu
+      { id: 'herbe-centre', x: 26, y: 79, s: 4.2, p: 'sit lie walk' },   // herbe entre les enfants et le feu
+      { id: 'herbe-mamie', x: 82.6, y: 79, s: 4.2, p: 'sit lie walk' },   // herbe entre la mamie et la fille aux jumelles
+      { id: 'rondin-bas', x: 65, y: 81.8, s: 4.2, p: 'sit' },   // bout libre du rondin de devant à droite
+      { id: 'rondin-homme', x: 43.5, y: 84.8, s: 4.2, p: 'sit' },   // bout libre du rondin de devant à gauche
+      { id: 'herbe-feu', x: 70.3, y: 84.8, s: 4.2, p: 'sit lie walk' },   // herbe devant le rondin, au-dessus de la nappe
+      { id: 'sac-couchage', x: 77.7, y: 86.6, s: 4.2, p: 'sit lie' },   // sac de couchage roulé
+      { id: 'glaciere', x: 31.5, y: 87.4, s: 4.2, p: 'sit' },   // couvercle de la glacière, à côté de la lanterne
+      { id: 'rocher', x: 13, y: 89.8, s: 4.8, p: 'sit lie walk' },   // dessus du gros rocher moussu
+      { id: 'panier', x: 58.4, y: 90, s: 3.6, p: 'peek' },   // bord du panier de pique-nique
+      { id: 'nappe', x: 81, y: 92.4, s: 4.6, p: 'sit lie walk' },   // coin libre de la nappe, à côté du sac de couchage
+      { id: 'rondin-bouilloire', x: 46, y: 92.8, s: 4.6, p: 'sit' },   // bout du rondin de la bouilloire
     ] },
   },
 };
 
 const SETTINGS = {
   count: 10,        // chats par partie (10 robes différentes)
-  minS: 4,          // un chat assis ne descend jamais sous 4 vmin (petit écran, cachette lointaine), avant scale
-  scale: 1.25,      // grossissement de tous les chats (repérables par une enfant de 3 ans, sans être énormes)
+  scale: 1,         // pas de grossissement : la taille vient de `s` (perspective du tableau)
+  minPx: 16,        // plancher d'un chat assis en px : ne joue que sur téléphone (tablette : ≥ 20 px déjà)
+  teinte: 'saturate(.8) contrast(.9) brightness(.97)',   // filtre CSS par défaut (fondu dans la peinture) ; `teinte` d'un tableau le remplace
   hit: 12.5,        // zone de tape minimale (vmin ; ≥ 12 vmin, vérifié par le test)
   hitK: 1.3,        // zone de tape = 1,3 × le côté le plus long du chat (si plus grand)
   aide: 10,         // s sans rien trouver → le bouton d'aide 👆 bouge (l'aide ne vient jamais seule)

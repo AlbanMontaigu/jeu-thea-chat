@@ -7,6 +7,7 @@ Un jeu de Théa (3 ans, tablette) : un grand tableau peint, plein de gens et de 
 - **Menu** : les 7 tableaux en miniatures (4 + 3 en paysage, 2 par rangée en portrait), une tape lance la partie (lien direct : `#s=<clé>`, ex. `#s=cour`, `#s=plage`).
 - **Tableau** : il remplit tout l'écran sous la barre, recadré sans jamais être étiré (une image peinte pour le paysage, une autre pour le portrait). Rien ne défile.
 - **Partie** : 10 chats tous différents tirés au hasard parmi les cachettes visibles à l'écran (cachettes, robes et sens différents à chaque partie). En haut, 10 silhouettes grises (2 rangées de 5 en portrait).
+- **Chats fondus dans le tableau** (Alban, 06/12/2026) : taille à l'échelle de l'endroit (petit au fond, sur un toit, à une fenêtre ; plus grand devant), teinte du tableau (soleil, crépuscule, automne…), ombre douce au sol. Seule l'image rapetisse : la zone de tape reste grande. Le chat trouvé reprend ses vraies couleurs en s'envolant.
 - **Tape sur un chat** : miaou, le chat grossit, fait un bond et s'envole dans sa case : il disparaît du tableau.
 - **Tape à côté** : une petite onde sous le doigt, rien d'autre (pas d'échec). Un glisser du doigt ne fait rien.
 - **Tourner la tablette** en pleine partie : l'image change, les chats qui restent sont replacés, les trouvés restent trouvés.

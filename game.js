@@ -59,7 +59,7 @@ function fitSlots() {
    Seules les cachettes entièrement visibles sur l'écran courant (après recadrage) sont tirées. */
 // boîte d'un chat en px dans le plateau (pied = milieu du bas), zone de tape carrée gardée dans la partie visible
 function box(g, hide, name) {
-  const c = CHATS[name], h = Math.max(hide.s / 100 * g.dh, SETTINGS.minS * vmin()) * SETTINGS.scale * c.k, w = h * c.w / c.h;
+  const c = CHATS[name], h = Math.max(hide.s / 100 * g.dh * SETTINGS.scale, SETTINGS.minPx) * c.k, w = h * c.w / c.h;
   const fx = hide.x / 100 * g.dw, fy = hide.y / 100 * g.dh, cx = fx, cy = fy - h / 2;
   const side = Math.max(SETTINGS.hit * vmin(), SETTINGS.hitK * Math.max(w, h));
   const hx = Math.min(g.W - g.ox - side, Math.max(-g.ox, cx - side / 2)), hy = Math.min(g.H - g.oy - side, Math.max(-g.oy, cy - side / 2));
@@ -130,7 +130,7 @@ function place(c) {
     c.hit = document.createElement('div'); c.hit.className = 'hit';
     board.append(c.el, c.hit);
   }
-  c.el.dataset.name = c.name; c.el.dataset.hide = c.hide.id;
+  c.el.dataset.name = c.name; c.el.dataset.hide = c.hide.id; c.el.dataset.pose = CHATS[c.name].pose;
   c.el.innerHTML = `<img src="art/chats/${c.name}.webp" alt="" draggable="false">`;
   if (c.mirror) gsap.set(c.el.firstChild, { scaleX: -1 });
   Object.assign(c.el.style, { left: px(b.cx - b.w / 2), top: px(b.cy - b.h / 2), width: px(b.w), height: px(b.h) });
@@ -155,6 +155,7 @@ function play(key, opts = {}) {
   clearScope(); show('play'); state.key = key; state.found = 0; state.hintCat = null; state.all = !!opts.all;
   history.replaceState(null, '', '#s=' + key + (opts.all ? '&all=1' : ''));
   view.style.background = sc.bgc;
+  board.style.setProperty('--teinte', sc.teinte || SETTINGS.teinte);   // les chats prennent la lumière du tableau
   board.querySelectorAll('.cat, .hit, .glow').forEach(e => e.remove());
   slotsEl.innerHTML = '';
   for (let i = 0; i < SETTINGS.count; i++) slotsEl.insertAdjacentHTML('beforeend', '<div class="slot"><img class="ghost" src="art/chats/roux.webp" alt="" draggable="false"></div>');

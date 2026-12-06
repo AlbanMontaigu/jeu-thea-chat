@@ -29,7 +29,12 @@ body:not([data-screen="play"]) .bar .tk-help { visibility: hidden; }   /* bouton
 #bg { display: block; width: 100%; height: 100%; }
 .cat { position: absolute; z-index: 2; }
 .cat.up { z-index: 4; }
-.cat img { display: block; width: 100%; height: 100%; }
+.cat img { position: relative; display: block; width: 100%; height: 100%; filter: var(--teinte); opacity: .93; }
+/* ombre douce au sol (pas pour une tête qui dépasse) ; chat trouvé : vraies couleurs, sans ombre */
+.cat:not([data-pose="peek"])::before { content: ''; position: absolute; left: 8%; right: 8%; bottom: -4%; height: 14%;
+  border-radius: 50%; background: radial-gradient(closest-side, rgba(40,25,15,.38), rgba(40,25,15,0)); }
+.cat.up img { filter: none; opacity: 1; }
+.cat.up::before { display: none; }
 .hit { position: absolute; z-index: 3; }
 .glow { position: absolute; z-index: 1; border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 246, 190, .85) 0%, rgba(255, 225, 120, .45) 40%, rgba(255, 220, 120, 0) 70%); }

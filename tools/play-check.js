@@ -74,7 +74,7 @@ const srv = http.createServer((req, res) => {
     hits.forEach((a, i) => hits.forEach((b, j) => { if (i < j) t(!inter(a, b), `${L} zones de tape ${i} et ${j} séparées`); }));
     cats.forEach((c, i) => {
       t(inside(c, view), `${L} chat ${i} entier dans la partie visible`);
-      t(c.h >= 2.5 * vm, `${L} chat ${i} pas minuscule (${(c.h / vm).toFixed(1)} vmin)`);
+      t(c.h >= 8, `${L} chat ${i} pas minuscule (${c.h.toFixed(0)} px ; plancher minPx × k)`);
     });
   }
 
