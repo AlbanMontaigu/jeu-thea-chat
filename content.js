@@ -172,6 +172,6 @@ const SETTINGS = {
   scale: 1.25,      // grossissement de tous les chats (repérables par une enfant de 3 ans, sans être énormes)
   hit: 12.5,        // zone de tape minimale (vmin ; ≥ 12 vmin, vérifié par le test)
   hitK: 1.3,        // zone de tape = 1,3 × le côté le plus long du chat (si plus grand)
-  hint1: 15, hint2: 30,   // indices (s sans trouver) : lueur large puis resserrée
-  glow1: 40, glow2: 18,   // diamètre de la lueur (vmin)
+  aide: 10,         // s sans rien trouver → le bouton d'aide 👆 bouge (l'aide ne vient jamais seule)
+  glow: 18,         // diamètre de la lueur d'aide autour d'un chat (vmin)
 };

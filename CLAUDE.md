@@ -4,8 +4,8 @@ En ligne sur chat.montaigu.org. Le genre « Find the Cat » : un grand tableau p
 
 ## Fichiers (où chercher)
 
-- `game.js` : **moteur** — état (`state` : `screen` menu/play/end, `key`, `cats`, `found`, `all`, `geo`, `hintCat`, `scope`), mise en page (`geometry`, `layout`, `fitSlots`), tirage (`box`, `assign`, `draw`, `drawAll`, `rearrange`), chats (`place` : `.cat` + `.hit`, en px dans le plateau), écrans (`menu`, `play`, `end`), tapes (`tap`, `ripple`, `found`, `fly`), rotation (`relayout`), indices (`armHint`, `hint`), fête (`fete`). Test : `window.__chat`.
-- `content.js` : **contenu** — `CHATS` (36 autocollants : taille, `pose`, `k`), `SCENES` (tableaux : `l` paysage et `p` portrait, chacun `w`, `h`, `hides` = cachettes en % de SON image), `SETTINGS` (nombre, échelle, taille plancher `minS`, zones de tape, indices).
+- `game.js` : **moteur** — état (`state` : `screen` menu/play/end, `key`, `cats`, `found`, `all`, `geo`, `hintCat`, `scope`), mise en page (`geometry`, `layout`, `fitSlots`), tirage (`box`, `assign`, `draw`, `drawAll`, `rearrange`), chats (`place` : `.cat` + `.hit`, en px dans le plateau), écrans (`menu`, `play`, `end`), tapes (`tap`, `ripple`, `found`, `fly`), rotation (`relayout`), aide sur le bouton 👆 du kit (`aide`, `armHint`, `hint`), fête (`fete`). Test : `window.__chat`.
+- `content.js` : **contenu** — `CHATS` (36 autocollants : taille, `pose`, `k`), `SCENES` (tableaux : `l` paysage et `p` portrait, chacun `w`, `h`, `hides` = cachettes en % de SON image), `SETTINGS` (nombre, échelle, taille plancher `minS`, zones de tape, `aide` = délai avant que le bouton 👆 bouge, `glow`).
 - `style.css` : barre du haut (kit + 10 cases ; grille posée par `fitSlots`, 1 ou 2 rangées), tableau, menu, fin.
 - `art/<tableau>/bg-l.webp` (2560×1429, q72), `bg-p.webp` (1600×2385, portrait repeint, q74) + `thumb.webp` ; `art/chats/*.webp` (36 chats détourés, 360 px ; têtes qui dépassent rognées au trait du rebord et à la largeur du chat).
 - `art-src/` (gitignoré) : consignes et images Gemini d'origine (`bg.png` paysage retenu, `bg-p.png` portrait, `bg-v*.png` écartés : chevaux de manège, tête de lion sur la fontaine), planches `spr/chats1.png`, `chats2.png`, `chats3.png` (+ `.txt`).
@@ -31,7 +31,7 @@ Consignes Gemini comme `art-src/cour/bg.txt` (liste explicite : aucun animal, ni
 
 ## Tester (obligatoire avant mise en ligne)
 
-- `node tools/play-check.js 2>&1 | tail -20` : 40 tirages + une partie complète au doigt par tableau × taille (1280×800, 1024×768, 800×1280, 412×915, 915×412 : cover sans déformation, barre de 10 cases, tape à côté, glisser sans effet, 3 trouvailles, **rotation** en pleine partie, 7 trouvailles, chat absent après trouvaille, fête, ▶️ = nouveau tirage), menu, indices. `--only cour --size 412x915` pour un cas (~5 min la suite).
+- `node tools/play-check.js 2>&1 | tail -20` : 40 tirages + une partie complète au doigt par tableau × taille (1280×800, 1024×768, 800×1280, 412×915, 915×412 : cover sans déformation, barre de 10 cases, tape à côté, glisser sans effet, 3 trouvailles, **rotation** en pleine partie, 7 trouvailles, chat absent après trouvaille, fête, ▶️ = nouveau tirage), menu, aide (bouton 👆). `--only cour --size 412x915` pour un cas, `--hints` pour menu + aide seuls (~5 min la suite).
 - `node tools/shot.js /tmp/chat-shots` : menu + début, 3 trouvés et `all` en paysage/portrait ; modes `start|all|found3|end` (`taille:tableau:mode`).
 
 ## Mise en ligne
@@ -54,7 +54,8 @@ Théa, **3 ans**, sur tablette. Elle ne lit pas.
 - **Pas d'échec** : une erreur fait gigoter l'objet ou dire « non » au guide, rien de plus.
 - **Gestes réalistes** : en versant, le récipient d'arrivée est en dessous ; le four s'allume avant d'enfourner ; etc.
 - **Chaque geste a un résultat visible.** Déplacer un objet = le **glisser** à sa place ; une tape seule ne déplace qu'en **mode facile** (bouton pour les parents). Les gestes qui sont des tapes dans la vie (couper, casser l'œuf, appuyer sur un bouton) restent des tapes (Alban, 29/11/2026).
-- Grandes cibles (≈ 12 vmin min.), retour immédiat à chaque tape, aide visuelle si rien ne se passe (≈ 10 s).
+- Grandes cibles (≈ 12 vmin min.), retour immédiat à chaque tape.
+- **L'aide ne vient jamais seule** : elle s'affiche seulement quand on tape le bouton d'aide 👆 ; si rien ne se passe (≈ 10 s), seul le bouton d'aide bouge (Alban, 06/12/2026). Bouton commun : `TheaKit.help` (FRAMEWORK § 9).
 
 ### Pile technique → FRAMEWORK § 2, 5, 6
 - **HTML + CSS + SVG + JS pur**, `<script>` classiques, pas de modules, pas d'outil de construction, pas de React/Vue.

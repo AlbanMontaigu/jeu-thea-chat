@@ -145,7 +145,7 @@ function show(screen) {
 }
 
 function menu() {
-  clearScope(); show('menu'); state.key = null;
+  clearScope(); show('menu'); state.key = null; aide.stop();
   history.replaceState(null, '', location.pathname + location.search);
   own(gsap.delayedCall(10, () => own(gsap.to('#menu .card', { scale: 1.05, duration: 0.6, yoyo: true, repeat: -1, stagger: 0.3, ease: 'sine.inOut' }))));
 }
@@ -215,19 +215,19 @@ function fly(c, n) {   // la vignette du chat s'envole vers sa case de la barre
   }));
 }
 
-/* ---------- indices : lueur large après 15 s, resserrée après 30 s ---------- */
-function armHint() {
-  if (state.hintA) state.hintA.kill(); if (state.hintB) state.hintB.kill();
-  state.hintA = own(gsap.delayedCall(SETTINGS.hint1, () => hint(1)));
-  state.hintB = own(gsap.delayedCall(SETTINGS.hint2, () => hint(2)));
-}
+/* ---------- aide : seulement sur le bouton 👆 (kit) — une lueur pulse autour d'un chat restant, jusqu'à ce qu'on le trouve ----------
+   Sans rien trouver pendant SETTINGS.aide s, seul le bouton d'aide bouge (l'aide ne vient jamais seule). */
+const aide = window.TheaKit && TheaKit.help ? TheaKit.help({ into: $('.bar'), idle: SETTINGS.aide, onAsk: () => hint() })
+  : { arm() {}, stop() {} };
+if (aide.button) $('.bar').insertBefore(aide.button, slotsEl);
+function armHint() { if (state.screen === 'play' && state.found < SETTINGS.count) aide.arm(); else aide.stop(); }
 function hideGlow() { board.querySelectorAll('.glow').forEach(g => { gsap.killTweensOf(g); g.remove(); }); }
-function hint(level) {
+function hint() {
   if (state.screen !== 'play') return;
   const left = state.cats.filter(c => !c.found); if (!left.length) return;
   const c = state.hintCat && !state.hintCat.found ? state.hintCat : left[rnd(left.length)];
   state.hintCat = c; hideGlow();
-  const d = (level === 1 ? SETTINGS.glow1 : SETTINGS.glow2) * vmin();
+  const d = SETTINGS.glow * vmin();
   const g = document.createElement('div'); g.className = 'glow';
   Object.assign(g.style, { left: (c.b.cx - d / 2) + 'px', top: (c.b.cy - d / 2) + 'px', width: d + 'px', height: d + 'px' });
   board.insertBefore(g, board.querySelector('.cat'));
@@ -236,7 +236,7 @@ function hint(level) {
 
 /* ---------- fête ---------- */
 function fete() {
-  [state.hintA, state.hintB].forEach(t => t && t.kill()); hideGlow();
+  aide.stop(); hideGlow();
   sound('fete');
   const burst = (x, a) => window.confetti && confetti({ particleCount: 90, spread: 75, angle: a, origin: { x, y: 0.7 }, disableForReducedMotion: false });
   burst(0.15, 60); burst(0.85, 120);

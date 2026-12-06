@@ -1,7 +1,7 @@
 // Joue des parties complètes de « Trouve le chat » au doigt simulé (souris Playwright) et contrôle la mise en page.
-// node tools/play-check.js [--only cour,marche] [--size 1280x800] (| tail -20)
+// node tools/play-check.js [--only cour,marche] [--size 1280x800] [--hints] (| tail -20)   --hints : menu + aide seulement
 //   par défaut : les 2 tableaux × 1280×800, 1024×768, 800×1280, 412×915, 915×412 (chaque partie tourne l'écran
-//   après 3 chats et finit dans l'autre orientation) + menu + indices. Dernière ligne : VERDICT: OK|FAIL
+//   après 3 chats et finit dans l'autre orientation) + menu + aide (bouton 👆). Dernière ligne : VERDICT: OK|FAIL
 const path = require('path'), fs = require('fs'), http = require('http');
 const { chromium } = require('playwright-core');
 const ROOT = path.resolve(__dirname, '..');
@@ -58,6 +58,7 @@ const srv = http.createServer((req, res) => {
     t(Math.abs(board.w / board.h - I.nw / I.nh) < 0.005, `${L} cover sans déformation (${(board.w / board.h).toFixed(3)} / ${(I.nw / I.nh).toFixed(3)})`);
     t(Math.abs(board.w - view.w) < 1 || Math.abs(board.h - view.h) < 1, `${L} recadrage minimal (un côté pile)`);
     t(Math.abs((board.left + board.right) / 2 - (view.left + view.right) / 2) < 1 && Math.abs((board.top + board.bottom) / 2 - (view.top + view.bottom) / 2) < 1, `${L} image centrée`);
+    await page.evaluate(() => document.querySelectorAll('.tk-help').forEach(e => e.style.animation = 'none'));   // dandinement du bouton d'aide : mesurer au repos
     const kit = await R(page, '.bar .tk-btn'), slots = await R(page, '.slot'), ui = [...kit, ...slots];
     t(slots.length === N && kit.length >= 1, `${L} barre : kit (${kit.length}) + ${N} cases (${slots.length})`);
     t(ui.every(r => inside(r, { left: 0, right: iw, top: bar.top, bottom: bar.bottom })), `${L} boutons et cases dans la barre, sans débordement`);
@@ -170,22 +171,28 @@ const srv = http.createServer((req, res) => {
     t(errors.length === 0, `[menu] pas d'erreur JS ${errors.join(' | ')}`);
     await ctx.close();
 
-    // indices au téléphone portrait : lueur large après 15 s, resserrée après 30 s, centrée sur un chat restant
+    // aide au téléphone portrait : rien ne vient seul ; après 10 s le bouton 👆 bouge ; une tape dessus = lueur centrée sur un chat restant
     ({ ctx, page, errors } = await open('#s=cour', [412, 915]));
     await page.evaluate(() => { gsap.globalTimeline.timeScale(20); });
-    t(await until(page, () => !!document.querySelector('.glow'), null, 3000), '[indice] lueur après 15 s');
-    await wait(400);
+    t(await until(page, () => document.querySelector('.tk-help.tk-nudge'), null, 3000), '[aide] après 10 s sans rien trouver, le bouton 👆 bouge');
+    await wait(1200);
+    t(!(await page.evaluate(() => !!document.querySelector('.glow'))), '[aide] … et aucune lueur ne vient seule');
+    const hb = (await R(page, '.bar .tk-help'))[0], bar = (await R(page, '.bar'))[0];
+    t(hb && hb.w >= 0.12 * 412 - 1 && hb.top >= bar.top - 1 && hb.bottom <= bar.bottom + 1, '[aide] bouton ≥ 12 vmin, dans la barre');
+    await page.mouse.click(hb.left + hb.w / 2, hb.top + hb.h / 2);
+    t(await until(page, () => !!document.querySelector('.glow'), null, 1000), '[aide] tape sur 👆 : une lueur');
+    t(!(await page.evaluate(() => document.querySelector('.tk-help').classList.contains('tk-nudge'))), '[aide] … et le bouton se calme');
+    await wait(300);
     const g = await page.evaluate(() => { const c = __chat.state.hintCat, r = c.el.getBoundingClientRect(), gl = document.querySelector('.glow').getBoundingClientRect();
-      return { cx: r.left + r.width / 2, gx: gl.left + gl.width / 2, gw: gl.width, found: c.found }; });
-    t(Math.abs(g.cx - g.gx) < 3 && !g.found, '[indice] lueur centrée sur un chat restant');
-    t(await until(page, w => document.querySelector('.glow') && document.querySelector('.glow').getBoundingClientRect().width < w * 0.7, g.gw, 3000), '[indice] lueur resserrée après 30 s');
-    t(errors.length === 0, `[indice] pas d'erreur JS ${errors.join(' | ')}`);
+      return { cx: r.left + r.width / 2, gx: gl.left + gl.width / 2, found: c.found }; });
+    t(Math.abs(g.cx - g.gx) < 3 && !g.found, '[aide] lueur centrée sur un chat restant');
+    t(errors.length === 0, `[aide] pas d'erreur JS ${errors.join(' | ')}`);
     await ctx.close();
   }
 
   try {
-    for (const key of ONLY) for (const size of SIZES) { await draws(key, size); await game(key, size); }
-    if (!process.argv.includes('--only') && !process.argv.includes('--size')) await menuAndHints();
+    if (!process.argv.includes('--hints')) for (const key of ONLY) for (const size of SIZES) { await draws(key, size); await game(key, size); }
+    if (process.argv.includes('--hints') || (!process.argv.includes('--only') && !process.argv.includes('--size'))) await menuAndHints();
   } catch (e) { bad++; console.log('FAIL exception ' + e.stack.split('\n').slice(0, 4).join(' < ')); }
   await browser.close(); srv.close();
   console.log(`${checks} contrôles, ${bad} échec(s)`);
