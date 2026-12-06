@@ -1,12 +1,11 @@
 /* Trouve le chat : MOTEUR (écrans, tirage, tapes, indices, fête). Données : content.js. */
-gsap.registerPlugin(Draggable, MotionPathPlugin);
-if (window.InertiaPlugin) gsap.registerPlugin(InertiaPlugin);
+gsap.registerPlugin(MotionPathPlugin);
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const view = $('#view'), board = $('#board'), bg = $('#bg'), slotsEl = $('#slots');
 const menuEl = $('#menu'), endEl = $('#end');
 
-const state = { screen: 'menu', key: null, cats: [], found: 0, drag: null, bounds: { minX: 0, maxX: 0 }, hintCat: null, scope: [] };
+const state = { screen: 'menu', key: null, cats: [], found: 0, all: false, geo: null, hintCat: null, scope: [] };
 
 /* ---------- briques ---------- */
 const rnd = n => Math.floor(Math.random() * n);
@@ -14,7 +13,7 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i 
 const vmin = () => Math.min(innerWidth, innerHeight) / 100;
 // tout ce qu'un écran lance (attentes, boucles) : tué au changement d'écran
 const own = t => (state.scope.push(t), t);
-function clearScope() { state.scope.forEach(t => t.kill()); state.scope = []; gsap.killTweensOf([board, '.cat', '.ring', '.glow', '.slot img']); }
+function clearScope() { state.scope.forEach(t => t.kill()); state.scope = []; gsap.killTweensOf([board, '.cat', '.glow', '.slot img']); }
 
 const SND = window.Howl ? {
   miaou: [1, 2, 3].map(i => new Howl({ src: [`sounds/miaou${i}.wav`], volume: 0.8 })),
@@ -27,67 +26,115 @@ function sound(n) {
   const id = h.play(); if (n === 'miaou') h.rate(0.9 + Math.random() * 0.25, id);
 }
 
-/* ---------- tirage : 5 chats, cachettes et robes différentes, jamais l'un sur l'autre ---------- */
-// boîte d'un chat en « unités hauteur » (1 = 1 % de la hauteur de l'image), x converti avec le rapport w/h
-function box(sc, hide, name) {
-  const c = CHATS[name], r = sc.w / sc.h;
-  const h = hide.s * SETTINGS.scale * c.k, w = h * c.w / c.h;
-  const cx = hide.x * r, cy = hide.y - h / 2;
-  const side = Math.max(SETTINGS.hit, SETTINGS.hitK * Math.max(w, h));
-  return { h, w, cx, cy, side };
+/* ---------- mise en page : l'image de l'orientation, recadrée « cover » (jamais étirée), remplit tout le tableau ----------
+   Le plateau (#board) = l'image à l'échelle de recouvrement, centrée : elle déborde d'un côté, la vue coupe. Les chats
+   sont placés en px dans le plateau, recalculés à chaque changement de taille. */
+const orient = () => view.clientWidth >= view.clientHeight ? 'l' : 'p';
+function geometry() {
+  const sc = SCENES[state.key], o = orient(), P = sc[o], W = view.clientWidth, H = view.clientHeight;
+  const k = Math.max(W / P.w, H / P.h), dw = P.w * k, dh = P.h * k;
+  return { o, P, W, H, dw, dh, ox: (W - dw) / 2, oy: (H - dh) / 2 };
 }
-function draw(sc, all = false) {
-  const names = Object.keys(CHATS);
-  for (let attempt = 0; attempt < 300; attempt++) {
-    const picked = [], used = new Set();
-    for (const hide of shuffle(sc.hides.slice())) {
-      if (!all && picked.length === SETTINGS.count) break;
-      const poses = hide.p.split(' ');
-      const ok = shuffle(names.filter(n => poses.includes(CHATS[n].pose) && (all || !used.has(n))));
-      if (!ok.length) continue;
-      const name = ok[0], b = box(sc, hide, name);
-      if (!all && picked.some(p => Math.abs(p.b.cx - b.cx) < (p.b.side + b.side) / 2 && Math.abs(p.b.cy - b.cy) < (p.b.side + b.side) / 2)) continue;
-      used.add(name); picked.push({ hide, name, b, mirror: Math.random() < 0.5 });
-    }
-    if (all || picked.length === SETTINGS.count) return picked;
+function layout() {
+  const g = state.geo = geometry();
+  const src = `art/${state.key}/bg-${g.o}.webp`;
+  if (!bg.src.endsWith(src)) bg.src = src;
+  gsap.set(board, { x: g.ox, y: g.oy, width: g.dw, height: g.dh });
+  fitSlots();
+}
+// les 10 cases de la barre : une rangée si elle tient, sinon deux (portrait étroit), jamais de débordement
+function fitSlots() {
+  const cs = getComputedStyle(slotsEl), n = SETTINGS.count, v = vmin(), gap = 1.2 * v;
+  const W = slotsEl.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), Hb = slotsEl.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  let best = null;
+  for (const rows of [1, 2]) {
+    const cols = Math.ceil(n / rows), s = Math.min(10.5 * v, (W - gap * (cols - 1)) / cols, (Hb - gap * (rows - 1)) / rows);
+    if (!best || s > best.s * 1.15) best = { rows, cols, s };
   }
-  throw new Error('tirage impossible');
+  Object.assign(slotsEl.style, { gridTemplateColumns: `repeat(${best.cols}, ${Math.floor(best.s)}px)`, gridAutoRows: Math.floor(best.s) + 'px', gap: gap + 'px' });
+  slotsEl.style.setProperty('--r', Math.floor(best.s * 0.23) + 'px');
 }
 
-/* ---------- mise en page : hauteur pleine, proportions gardées, glisser horizontal si trop large ---------- */
-function layout() {
-  const sc = SCENES[state.key]; if (!sc) return;
-  const vw = view.clientWidth, vh = view.clientHeight;
-  const bh = vh, bw = Math.round(vh * sc.w / sc.h);
-  gsap.set(board, { width: bw, height: bh });
-  state.bounds = bw <= vw ? { minX: (vw - bw) / 2, maxX: (vw - bw) / 2 } : { minX: vw - bw, maxX: 0 };
-  const x = gsap.getProperty(board, 'x');
-  gsap.set(board, { x: Math.min(state.bounds.maxX, Math.max(state.bounds.minX, x)) });
-  if (state.drag) { state.drag.applyBounds(state.bounds); state.drag.update(); }
+/* ---------- tirage : 10 chats, cachettes et robes différentes, jamais l'un sur l'autre ----------
+   Seules les cachettes entièrement visibles sur l'écran courant (après recadrage) sont tirées. */
+// boîte d'un chat en px dans le plateau (pied = milieu du bas), zone de tape carrée gardée dans la partie visible
+function box(g, hide, name) {
+  const c = CHATS[name], h = Math.max(hide.s / 100 * g.dh, SETTINGS.minS * vmin()) * SETTINGS.scale * c.k, w = h * c.w / c.h;
+  const fx = hide.x / 100 * g.dw, fy = hide.y / 100 * g.dh, cx = fx, cy = fy - h / 2;
+  const side = Math.max(SETTINGS.hit * vmin(), SETTINGS.hitK * Math.max(w, h));
+  const hx = Math.min(g.W - g.ox - side, Math.max(-g.ox, cx - side / 2)), hy = Math.min(g.H - g.oy - side, Math.max(-g.oy, cy - side / 2));
+  const m = 2, vis = fx - w / 2 + g.ox >= m && fx + w / 2 + g.ox <= g.W - m && fy - h + g.oy >= m && fy + g.oy <= g.H - m;
+  return { h, w, cx, cy, side, hx, hy, vis };
 }
-function center(xPct) {   // position x du plateau qui montre ce point (% de l'image) au milieu
-  const bw = board.offsetWidth, vw = view.clientWidth;
-  return Math.min(state.bounds.maxX, Math.max(state.bounds.minX, vw / 2 - xPct / 100 * bw));
+const clash = (a, b) => a.hx < b.hx + b.side && b.hx < a.hx + a.side && a.hy < b.hy + b.side && b.hy < a.hy + a.side;
+const fits = (hide, name) => hide.p.split(' ').includes(CHATS[name].pose);
+// place les chats `cats` (nom fixé ou null = à choisir) sur des cachettes visibles ; renvoie [{hide, name, b}] ou null
+function assign(g, cats, taken) {
+  const names = Object.keys(CHATS);
+  for (let attempt = 0; attempt < 400; attempt++) {
+    const hides = shuffle(g.P.hides.slice()), out = [], used = new Set(taken);
+    cats.forEach(c => c.name && used.add(c.name));
+    for (const c of shuffle(cats.slice())) {
+      let ok = null;
+      for (const hide of hides) {
+        if (out.some(o => o.hide === hide)) continue;
+        const cand = c.name ? [c.name] : shuffle(names.filter(n => !used.has(n) && fits(hide, n)));
+        for (const name of cand) {
+          if (!fits(hide, name)) continue;
+          const b = box(g, hide, name);
+          if (!b.vis || out.some(o => clash(o.b, b))) continue;
+          ok = { c, hide, name, b }; break;
+        }
+        if (ok) break;
+      }
+      if (!ok) break;
+      if (!c.name) used.add(ok.name);
+      out.push(ok);
+    }
+    if (out.length === cats.length) return out;
+  }
+  return null;
+}
+function draw(g) {
+  const cats = Array.from({ length: SETTINGS.count }, () => ({ name: null, mirror: Math.random() < 0.5, found: false }));
+  const a = assign(g, cats, []);
+  if (!a) throw new Error('tirage impossible');
+  a.forEach(o => { o.c.name = o.name; o.c.hide = o.hide; o.c.b = o.b; });
+  return cats;
+}
+// mode « all » : un chat sur CHAQUE cachette visible (pour vérifier les cachettes), sans contrôle de chevauchement
+function drawAll(g) {
+  const names = Object.keys(CHATS), cats = [];
+  g.P.hides.forEach((hide, i) => {
+    const name = shuffle(names.filter(n => fits(hide, n)))[0], b = box(g, hide, name);
+    if (b.vis) cats.push({ name, hide, b, mirror: i % 2 === 1, found: false });
+  });
+  return cats;
+}
+// après un changement de taille : nouvelles cachettes pour les chats restants (mêmes robes ; une robe qu'aucune
+// cachette visible n'accepte change, au pire), les trouvés restent trouvés
+function rearrange(g) {
+  if (state.all) { state.cats.forEach(c => c.el && c.el.remove()); state.cats = drawAll(g); return; }
+  const left = state.cats.filter(c => !c.found), taken = state.cats.filter(c => c.found).map(c => c.name);
+  let a = assign(g, left, taken);
+  if (!a) { left.forEach(c => c.name = null); a = assign(g, left, taken); }
+  if (!a) throw new Error('replacement impossible');
+  a.forEach(o => { o.c.name = o.name; o.c.hide = o.hide; o.c.b = o.b; });
 }
 
 /* ---------- les chats sur le tableau ---------- */
-function place(sc, p, i) {
-  const r = sc.w / sc.h, b = p.b, c = CHATS[p.name];
-  const pctX = u => u / r;          // unités hauteur → % de la largeur
-  const el = document.createElement('div');
-  el.className = 'cat'; el.dataset.name = p.name; el.dataset.hide = p.hide.id;
-  Object.assign(el.style, { left: pctX(b.cx - b.w / 2) + '%', top: (p.hide.y - b.h) + '%', width: pctX(b.w) + '%', height: b.h + '%' });
-  el.innerHTML = `<img src="art/chats/${p.name}.webp" alt="" draggable="false">`;
-  if (p.mirror) gsap.set(el.firstChild, { scaleX: -1 });
-  // zone de tape : carré généreux centré sur le chat, gardé dans l'image
-  const side = b.side, hx = Math.min(100 - pctX(side), Math.max(0, pctX(b.cx - side / 2))), hy = Math.min(100 - side, Math.max(0, b.cy - side / 2));
-  const hit = document.createElement('div');
-  hit.className = 'hit'; Object.assign(hit.style, { left: hx + '%', top: hy + '%', width: pctX(side) + '%', height: side + '%' });
-  const ring = document.createElement('div');
-  ring.className = 'ring'; const rs = Math.max(b.w, b.h) * 1.25;
-  Object.assign(ring.style, { left: pctX(b.cx - rs / 2) + '%', top: (b.cy - rs / 2) + '%', width: pctX(rs) + '%', height: rs + '%', borderColor: SETTINGS.colors[i] });
-  board.append(ring, el, hit);
-  return { ...p, el, hit, ring, i, found: false, xPct: pctX(b.cx), yPct: b.cy, pose: c.pose };
+function place(c) {
+  const b = c.b, px = v => v + 'px';
+  if (!c.el) {
+    c.el = document.createElement('div'); c.el.className = 'cat';
+    c.hit = document.createElement('div'); c.hit.className = 'hit';
+    board.append(c.el, c.hit);
+  }
+  c.el.dataset.name = c.name; c.el.dataset.hide = c.hide.id;
+  c.el.innerHTML = `<img src="art/chats/${c.name}.webp" alt="" draggable="false">`;
+  if (c.mirror) gsap.set(c.el.firstChild, { scaleX: -1 });
+  Object.assign(c.el.style, { left: px(b.cx - b.w / 2), top: px(b.cy - b.h / 2), width: px(b.w), height: px(b.h) });
+  Object.assign(c.hit.style, { left: px(b.hx), top: px(b.hy), width: px(b.side), height: px(b.side) });
 }
 
 /* ---------- écrans ---------- */
@@ -105,26 +152,23 @@ function menu() {
 
 function play(key, opts = {}) {
   const sc = SCENES[key]; if (!sc) return menu();
-  clearScope(); show('play'); state.key = key; state.found = 0; state.hintCat = null;
+  clearScope(); show('play'); state.key = key; state.found = 0; state.hintCat = null; state.all = !!opts.all;
   history.replaceState(null, '', '#s=' + key + (opts.all ? '&all=1' : ''));
   view.style.background = sc.bgc;
-  bg.src = `art/${key}/bg.webp`;
-  board.querySelectorAll('.cat, .hit, .ring, .glow').forEach(e => e.remove());
-  state.cats = draw(sc, opts.all).map((p, i) => place(sc, p, i));
+  board.querySelectorAll('.cat, .hit, .glow').forEach(e => e.remove());
   slotsEl.innerHTML = '';
   for (let i = 0; i < SETTINGS.count; i++) slotsEl.insertAdjacentHTML('beforeend', '<div class="slot"><img class="ghost" src="art/chats/roux.webp" alt="" draggable="false"></div>');
-  gsap.set(board, { x: 0 });
   layout();
-  gsap.set(board, { x: center(50) });
-  if (state.drag) state.drag.update();
+  state.cats = state.all ? drawAll(state.geo) : draw(state.geo);
+  state.cats.forEach(place);
   armHint();
 }
 
 /* ---------- tapes ---------- */
 function tap(e) {
   if (state.screen !== 'play') return;
-  const t = e.changedTouches ? e.changedTouches[0] : e, x = t.clientX, y = t.clientY;
-  const c = state.cats.find(c => { if (c.found) return false; const r = c.hit.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
+  const x = e.clientX, y = e.clientY;
+  const c = state.cats.find(c => { if (c.found || !c.hit) return false; const r = c.hit.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
   if (c) found(c); else ripple(x, y);
 }
 
@@ -136,19 +180,15 @@ function ripple(x, y) {   // tape à côté : une petite onde, rien d'autre
 
 function found(c) {
   c.found = true; state.found++;
-  c.hit.remove(); sound('miaou'); hideGlow();
+  c.hit.remove(); c.hit = null; sound('miaou'); hideGlow();
   const n = state.found;
   if (state.hintCat === c) state.hintCat = null;
-  c.el.classList.add('up'); c.ring.style.display = 'block';
-  const tl = own(gsap.timeline());
-  // loupe : le chat grossit dans un rond clair, fait un bond, puis le rond reste autour de lui, en couleur
-  tl.fromTo(c.ring, { scale: 0, opacity: 0 }, { scale: 1.7, opacity: 1, duration: 0.3, ease: 'back.out(2)' })
-    .to(c.el, { scale: 1.9, duration: 0.3, ease: 'back.out(2)', transformOrigin: '50% 50%' }, 0)
-    .to(c.el, { yPercent: -22, duration: 0.16, yoyo: true, repeat: 1, ease: 'power1.out' })
-    .add(() => fly(c, n))
-    .to(c.el, { scale: 1, duration: 0.35, ease: 'power2.inOut' }, '+=0.35')
-    .to(c.ring, { scale: 1, backgroundColor: 'rgba(255,255,255,0)', duration: 0.35, ease: 'power2.inOut' }, '<')
-    .add(() => c.el.classList.remove('up'));
+  c.el.classList.add('up');
+  // le chat grossit, fait un bond, puis s'envole vers sa case : plus rien ne reste sur le tableau
+  c.tl = own(gsap.timeline());
+  c.tl.to(c.el, { scale: 1.6, duration: 0.25, ease: 'back.out(2)', transformOrigin: '50% 50%' })
+    .to(c.el, { yPercent: -22, duration: 0.15, yoyo: true, repeat: 1, ease: 'power1.out' })
+    .add(() => { fly(c, n); c.el.remove(); c.el = null; });
   if (n < SETTINGS.count) armHint();
 }
 
@@ -187,14 +227,11 @@ function hint(level) {
   const left = state.cats.filter(c => !c.found); if (!left.length) return;
   const c = state.hintCat && !state.hintCat.found ? state.hintCat : left[rnd(left.length)];
   state.hintCat = c; hideGlow();
-  const sc = SCENES[state.key], r = sc.w / sc.h, d = level === 1 ? SETTINGS.glow1 : SETTINGS.glow2;
+  const d = (level === 1 ? SETTINGS.glow1 : SETTINGS.glow2) * vmin();
   const g = document.createElement('div'); g.className = 'glow';
-  Object.assign(g.style, { left: (c.xPct - d / r / 2) + '%', top: (c.yPct - d / 2) + '%', width: d / r + '%', height: d + '%' });
-  board.insertBefore(g, board.querySelector('.ring'));
+  Object.assign(g.style, { left: (c.b.cx - d / 2) + 'px', top: (c.b.cy - d / 2) + 'px', width: d + 'px', height: d + 'px' });
+  board.insertBefore(g, board.querySelector('.cat'));
   own(gsap.fromTo(g, { opacity: 0.2, scale: 0.9 }, { opacity: 0.9, scale: 1.08, duration: 0.8, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
-  // chat hors de l'écran (portrait) : le tableau glisse doucement vers lui
-  const bx = gsap.getProperty(board, 'x') + c.xPct / 100 * board.offsetWidth, vw = view.clientWidth;
-  if (bx < vw * 0.12 || bx > vw * 0.88) state.pan = own(gsap.to(board, { x: center(c.xPct), duration: 1.4, ease: 'power2.inOut', onUpdate: () => state.drag && state.drag.update() }));
 }
 
 /* ---------- fête ---------- */
@@ -205,7 +242,6 @@ function fete() {
   burst(0.15, 60); burst(0.85, 120);
   own(gsap.delayedCall(0.5, () => burst(0.5, 90)));
   own(gsap.to('.slot img', { y: -10, duration: 0.22, yoyo: true, repeat: 7, stagger: 0.08, ease: 'power1.out' }));
-  own(gsap.to('.cat', { yPercent: -25, duration: 0.25, yoyo: true, repeat: 7, stagger: 0.1, ease: 'power1.out' }));
   own(gsap.delayedCall(2.8, end));
 }
 function end() {
@@ -224,14 +260,24 @@ document.addEventListener('click', e => {
   if (e.target.closest('#again')) return play(state.key);
 });
 
-state.drag = Draggable.create(board, {
-  type: 'x', bounds: state.bounds, inertia: !!window.InertiaPlugin, edgeResistance: 0.85,
-  minimumMovement: 8, dragClickables: true, allowContextMenu: true, zIndexBoost: false,
-  onPress() { if (state.pan) state.pan.kill(); },   // le doigt reprend la main sur le glissement d'indice
-  onClick(e) { tap(e); },
-})[0];
+// une tape = appui puis levée presque au même endroit ; un glisser du doigt ne trouve rien (et ne fait rien défiler)
+let press = null;
+view.addEventListener('pointerdown', e => { press = { x: e.clientX, y: e.clientY }; });
+view.addEventListener('pointerup', e => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 12) tap(e); press = null; });
+new ResizeObserver(fitSlots).observe(slotsEl);   // la barre change aussi quand le kit y range ses boutons
 
-addEventListener('resize', () => requestAnimationFrame(layout));
+/* tourner la tablette / redimensionner en pleine partie : image de l'orientation, recadrage, et les chats restants
+   replacés sur des cachettes visibles (rien n'est perdu, les trouvés restent trouvés) */
+let reflow = null;
+function relayout() {
+  if (state.screen === 'menu' || !state.key) return;
+  state.cats.forEach(c => { if (c.found && c.tl && c.el) c.tl.progress(1); });   // un chat en plein bond part tout de suite
+  layout(); hideGlow();
+  rearrange(state.geo);
+  state.cats.forEach(c => { if (!c.found) place(c); });
+  if (state.screen === 'play' && state.found < SETTINGS.count) armHint();
+}
+addEventListener('resize', () => { if (reflow) reflow.kill(); reflow = gsap.delayedCall(0.15, relayout); });
 function route() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (SCENES[h.get('s')]) play(h.get('s'), { all: h.get('all') === '1' }); else menu();
@@ -242,4 +288,4 @@ route();
 if (window.TheaKit) { TheaKit.dock($('.bar .kit')); if (TheaKit.buildIn) TheaKit.buildIn($('.bar')); }
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
-window.__chat = { state, play, menu, layout, draw, SCENES, CHATS, SETTINGS };
+window.__chat = { state, play, menu, layout, relayout, draw, SCENES, CHATS, SETTINGS };

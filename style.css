@@ -1,4 +1,4 @@
-/* Trouve le chat : barre du haut (kit + cases), tableau, menu, fin. Tailles en vmin. */
+/* Trouve le chat : barre du haut (kit + 10 cases), tableau, menu, fin. Tailles en vmin (cases : taille posée par fitSlots). */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
 body { display: flex; flex-direction: column; height: 100dvh; background: #fdf1e2; font-family: system-ui, sans-serif;
@@ -12,9 +12,9 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
   padding: 0 2vmin; background: #f4b97a; box-shadow: 0 .4vmin 1.2vmin rgba(90, 50, 20, .25); z-index: 5; --tk-size: 9vmin; }
 .bar .kit { display: flex; align-items: center; gap: 1.6vmin; flex: none; }
 .bar .tk-build { position: absolute; right: 1vmin; bottom: .2vmin; margin: 0; }
-.slots { flex: 1; display: flex; justify-content: center; gap: 1.6vmin; }
+.slots { flex: 1; min-width: 0; height: 100%; padding: 1vmin 0; display: grid; justify-content: center; align-content: center; }
 body[data-screen="menu"] .slots { visibility: hidden; }
-.slot { width: 10.5vmin; height: 10.5vmin; border-radius: 2.4vmin; background: rgba(255, 250, 240, .7);
+.slot { width: 100%; height: 100%; border-radius: var(--r, 2.4vmin); background: rgba(255, 250, 240, .7);
   display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 .4vmin rgba(150, 90, 40, .25); }
 .slot img { max-width: 86%; max-height: 86%; }
 .slot img.ghost { filter: brightness(0) opacity(.22); }
@@ -30,8 +30,6 @@ body[data-screen="menu"] .slots { visibility: hidden; }
 .cat.up { z-index: 4; }
 .cat img { display: block; width: 100%; height: 100%; }
 .hit { position: absolute; z-index: 3; }
-.ring { position: absolute; z-index: 1; display: none; border-radius: 50%; border: .9vmin solid #ffb347;
-  background: rgba(255, 255, 255, .55); box-shadow: 0 0 1.5vmin rgba(255, 255, 255, .9), inset 0 0 1vmin rgba(255, 255, 255, .8); }
 .glow { position: absolute; z-index: 1; border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 246, 190, .85) 0%, rgba(255, 225, 120, .45) 40%, rgba(255, 220, 120, 0) 70%); }
 .onde { position: fixed; z-index: 20; width: 9vmin; height: 9vmin; margin: -4.5vmin 0 0 -4.5vmin; border-radius: 50%;
@@ -50,6 +48,8 @@ body[data-screen="menu"] .slots { visibility: hidden; }
 #again { width: 30vmin; height: 30vmin; border-radius: 50%; background: #ff8a4c; box-shadow: 0 1.2vmin 0 #d9612a, 0 2vmin 4vmin rgba(90, 50, 20, .35); flex: none; }
 #again svg { width: 60%; height: 60%; margin-left: 6%; }
 @media (orientation: portrait) {
+  .bar { height: 20vmin; }   /* place pour 2 rangées de 5 cases si une seule ne tient pas */
+  .slots { padding: 1.6vmin 0; }
   .screen, .cards { flex-direction: column; }
   #menu .card { width: min(80vw, 38vh); }
   #end .card { width: min(40vw, 22vh); }

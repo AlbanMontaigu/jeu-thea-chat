@@ -1,13 +1,19 @@
 /* Mode hors ligne : garde tous les fichiers du jeu en cache.
    VERSION suit le numéro de build : écrite par jeux-thea/tools/build.py, jamais à la main. */
-const VERSION = 'chat-20261205-2320-689315';
+const VERSION = 'chat-20261206-1811-dee839';
 const FILES = [
   './', './index.html', './style.css', './content.js', './game.js', './thea-kit.js',
-  './vendor/gsap.min.js', './vendor/Draggable.min.js', './vendor/InertiaPlugin.min.js', './vendor/MotionPathPlugin.min.js',
+  './vendor/gsap.min.js', './vendor/MotionPathPlugin.min.js',
   './vendor/howler.core.min.js', './vendor/confetti.browser.js',
-  './art/cour/bg.webp', './art/cour/thumb.webp', './art/marche/bg.webp', './art/marche/thumb.webp',
-  './art/chats/calico.webp', './art/chats/chaton.webp', './art/chats/creme.webp', './art/chats/gris.webp', './art/chats/noir.webp', './art/chats/roux.webp',
-  './art/chats/siamois.webp', './art/chats/tabby.webp', './art/chats/tete-gris.webp', './art/chats/tete-roux.webp', './art/chats/tigre-blanc.webp', './art/chats/tuxedo.webp',
+  './art/cour/bg-l.webp', './art/cour/bg-p.webp', './art/cour/thumb.webp', './art/marche/bg-l.webp', './art/marche/bg-p.webp', './art/marche/thumb.webp',
+  './art/chats/argente.webp', './art/chats/blanc-boule.webp', './art/chats/blanc.webp', './art/chats/calico.webp', './art/chats/chartreux.webp',
+  './art/chats/chaton-creme.webp', './art/chats/chaton-noir.webp', './art/chats/chaton-roux.webp', './art/chats/chaton-siamois.webp', './art/chats/chaton.webp',
+  './art/chats/creme-marche.webp', './art/chats/creme.webp', './art/chats/ecaille-couche.webp', './art/chats/ecaille.webp', './art/chats/gris-blanc.webp',
+  './art/chats/gris-marche.webp', './art/chats/gris.webp', './art/chats/noir-couche.webp', './art/chats/noir.webp', './art/chats/persan.webp',
+  './art/chats/roux-angora.webp', './art/chats/roux-marche.webp', './art/chats/roux.webp', './art/chats/siamois.webp', './art/chats/tabby.webp',
+  './art/chats/tachete.webp', './art/chats/tete-calico.webp', './art/chats/tete-gris.webp', './art/chats/tete-noir.webp', './art/chats/tete-roux.webp',
+  './art/chats/tete-siamois.webp', './art/chats/tete-tuxedo.webp', './art/chats/tigre-blanc.webp', './art/chats/tigre-couche.webp', './art/chats/tuxedo-assis.webp',
+  './art/chats/tuxedo.webp',
   './sounds/miaou1.wav', './sounds/miaou2.wav', './sounds/miaou3.wav', './sounds/pop.wav', './sounds/fete.wav',
   './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
 ];

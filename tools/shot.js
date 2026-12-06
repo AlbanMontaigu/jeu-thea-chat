@@ -9,8 +9,8 @@ const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/
 const OUT = process.argv[2] || '/tmp/chat-shots';
 const WANT = process.argv.slice(3).length ? process.argv.slice(3) : [
   '1280x800:menu', '800x1280:menu',
-  '1280x800:cour:start', '800x1280:cour:start', '1280x800:cour:found3',
-  '1280x800:marche:start', '800x1280:marche:start', '1280x800:marche:found3',
+  '1280x800:cour:start', '800x1280:cour:start', '1280x800:cour:found3', '800x1280:cour:found3', '1280x800:cour:all', '800x1280:cour:all',
+  '1280x800:marche:start', '800x1280:marche:start', '1280x800:marche:found3', '800x1280:marche:found3', '1280x800:marche:all', '800x1280:marche:all',
 ];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wav': 'audio/wav', '.png': 'image/png', '.webp': 'image/webp' };
 const srv = http.createServer((req, res) => {
@@ -27,13 +27,13 @@ const srv = http.createServer((req, res) => {
     const pg = await b.newPage({ viewport: { width: W, height: H } });
     pg.on('pageerror', e => { errors++; console.log('ERREUR ' + w + ' : ' + e.message); });
     await pg.goto(url + (s === 'menu' ? '' : `#s=${s}` + (mode === 'all' ? '&all=1' : '')));
-    await pg.waitForFunction(() => window.__chat && document.querySelector('#bg').complete);
+    await pg.waitForFunction(s => window.__chat && (s === 'menu' || document.querySelector('#bg').naturalWidth > 0), s);
     await pg.waitForTimeout(600);
     if (mode === 'found3' || mode === 'end') {
-      const n = mode === 'end' ? 5 : 3;
-      await pg.evaluate(n => { gsap.globalTimeline.timeScale(10); const st = __chat.state; st.cats.slice(0, n).forEach(c => { const r = c.hit.getBoundingClientRect(); /* tape simulée au centre */ }); }, n);
+      const n = mode === 'end' ? 10 : 3;
+      await pg.evaluate(() => { gsap.globalTimeline.timeScale(10); });
       for (let i = 0; i < n; i++) {
-        const p = await pg.evaluate(i => { const c = __chat.state.cats[i]; gsap.set('#board', { x: Math.min(__chat.state.bounds.maxX, Math.max(__chat.state.bounds.minX, innerWidth / 2 - c.xPct / 100 * document.querySelector('#board').offsetWidth)) }); const r = c.hit.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, i);
+        const p = await pg.evaluate(i => { const r = __chat.state.cats[i].hit.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, i);
         await pg.mouse.click(p.x, p.y); await pg.waitForTimeout(250);
       }
       await pg.waitForTimeout(mode === 'end' ? 1500 : 400);

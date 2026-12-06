@@ -1,19 +1,21 @@
 // Joue des parties complètes de « Trouve le chat » au doigt simulé (souris Playwright) et contrôle la mise en page.
 // node tools/play-check.js [--only cour,marche] [--size 1280x800] (| tail -20)
-//   par défaut : les 2 tableaux × paysage 1280×800, portrait 800×1280, téléphone 412×915 + menu + indices.
-//   Dernière ligne : VERDICT: OK|FAIL
+//   par défaut : les 2 tableaux × 1280×800, 1024×768, 800×1280, 412×915, 915×412 (chaque partie tourne l'écran
+//   après 3 chats et finit dans l'autre orientation) + menu + indices. Dernière ligne : VERDICT: OK|FAIL
 const path = require('path'), fs = require('fs'), http = require('http');
 const { chromium } = require('playwright-core');
 const ROOT = path.resolve(__dirname, '..');
 const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/chromium'].find(p => fs.existsSync(p));
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const ONLY = arg('--only', 'cour,marche').split(',');
-const SIZES = arg('--size', '1280x800,800x1280,412x915').split(',').map(s => s.split('x').map(Number));
+const SIZES = arg('--size', '1280x800,1024x768,800x1280,412x915,915x412').split(',').map(s => s.split('x').map(Number));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wav': 'audio/wav', '.png': 'image/png', '.webp': 'image/webp' };
+const N = 10;
 
 let bad = 0, checks = 0;
 const t = (ok, msg) => { checks++; if (!ok) { bad++; console.log('FAIL ' + msg); } else if (process.env.VERBOSE) console.log('ok   ' + msg); };
 const inter = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+const inside = (a, b) => a.left >= b.left - 0.5 && a.right <= b.right + 0.5 && a.top >= b.top - 0.5 && a.bottom <= b.bottom + 0.5;
 
 const srv = http.createServer((req, res) => {
   const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/\/$/, '/index.html'));
@@ -24,118 +26,138 @@ const srv = http.createServer((req, res) => {
   const browser = await chromium.launch({ executablePath: CHROME, headless: true });
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const until = async (page, fn, arg, ms = 8000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await page.evaluate(fn, arg)) return true; await wait(50); } return false; };
+  const bgReady = page => page.waitForFunction(() => { const b = document.querySelector('#bg'); return b.complete && b.naturalWidth > 0; });
 
   async function open(hash, [w, h]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } });
     const page = await ctx.newPage(); const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(url + hash);
-    await page.waitForFunction(() => window.__chat && document.querySelector('#bg').complete);
+    await page.waitForFunction(() => window.__chat);
+    if (hash) await bgReady(page);
     await page.evaluate(() => { gsap.globalTimeline.timeScale(4); });
     return { ctx, page, errors };
   }
   const R = (page, sel) => page.evaluate(s => [...document.querySelectorAll(s)].map(e => { const r = e.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, w: r.width, h: r.height }; }), sel);
   const info = page => page.evaluate(() => {
-    const st = __chat.state, b = document.querySelector('#board');
-    return { screen: st.screen, key: st.key, found: st.found, x: gsap.getProperty(b, 'x'), bw: b.offsetWidth, bh: b.offsetHeight,
+    const st = __chat.state, b = document.querySelector('#board'), bg = document.querySelector('#bg');
+    return { screen: st.screen, key: st.key, found: st.found, x: gsap.getProperty(b, 'x'), y: gsap.getProperty(b, 'y'),
+      src: bg.src.split('/').pop(), nw: bg.naturalWidth, nh: bg.naturalHeight,
       vw: document.querySelector('#view').clientWidth, vh: document.querySelector('#view').clientHeight,
+      left: st.cats.filter(c => !c.found).map(c => c.name).sort().join(','), names: st.cats.map(c => c.name),
       draw: st.cats.map(c => c.hide.id + ':' + c.name).sort().join(','), slots: document.querySelectorAll('.slot.got').length };
   });
 
-  /* mise en page d'une partie */
+  /* mise en page d'une partie : cover sans déformation, barre de 10 cases, chats restants visibles et séparés */
   async function layoutChecks(page, L) {
     const I = await info(page);
-    const view = (await R(page, '#view'))[0], vm = Math.min(...(await page.evaluate(() => [innerWidth, innerHeight]))) / 100;
-    t(Math.abs(I.bh - I.vh) <= 1, `${L} le tableau occupe toute la hauteur (${I.bh}/${I.vh})`);
-    t(Math.abs(I.bw / I.bh - 2560 / 1429) < 0.01, `${L} proportions gardées (${(I.bw / I.bh).toFixed(3)})`);
-    if (I.bw <= I.vw) t(Math.abs(I.x - (I.vw - I.bw) / 2) < 1, `${L} tableau centré`);
-    const ui = [...await R(page, '.bar .tk-btn'), ...await R(page, '.slot')];
-    t(ui.length >= 7, `${L} barre : boutons du kit + 5 cases (${ui.length})`);
+    const view = (await R(page, '#view'))[0], board = (await R(page, '#board'))[0], bar = (await R(page, '.bar'))[0];
+    const [iw, ih] = await page.evaluate(() => [innerWidth, innerHeight]), vm = Math.min(iw, ih) / 100;
+    t(I.src === `bg-${I.vw >= I.vh ? 'l' : 'p'}.webp`, `${L} image de l'orientation (${I.src})`);
+    t(board.left <= view.left + 0.5 && board.top <= view.top + 0.5 && board.right >= view.right - 0.5 && board.bottom >= view.bottom - 0.5, `${L} le dessin couvre tout l'espace sous la barre`);
+    t(Math.abs(board.w / board.h - I.nw / I.nh) < 0.005, `${L} cover sans déformation (${(board.w / board.h).toFixed(3)} / ${(I.nw / I.nh).toFixed(3)})`);
+    t(Math.abs(board.w - view.w) < 1 || Math.abs(board.h - view.h) < 1, `${L} recadrage minimal (un côté pile)`);
+    t(Math.abs((board.left + board.right) / 2 - (view.left + view.right) / 2) < 1 && Math.abs((board.top + board.bottom) / 2 - (view.top + view.bottom) / 2) < 1, `${L} image centrée`);
+    const kit = await R(page, '.bar .tk-btn'), slots = await R(page, '.slot'), ui = [...kit, ...slots];
+    t(slots.length === N && kit.length >= 1, `${L} barre : kit (${kit.length}) + ${N} cases (${slots.length})`);
+    t(ui.every(r => inside(r, { left: 0, right: iw, top: bar.top, bottom: bar.bottom })), `${L} boutons et cases dans la barre, sans débordement`);
+    t(ui.every((a, i) => ui.every((b, j) => i >= j || !inter(a, b))), `${L} boutons et cases sans chevauchement`);
+    t(slots.every(s => s.w >= 3.5 * vm), `${L} cases lisibles (${(slots[0].w / vm).toFixed(1)} vmin)`);
     t(ui.every(r => !inter(r, view)), `${L} aucun bouton ni case sur le tableau`);
-    const hits = await R(page, '.hit'), cats = await R(page, '.cat'), board = (await R(page, '#board'))[0];
-    t(hits.length === 5 && cats.length === 5, `${L} 5 chats (${cats.length})`);
-    hits.forEach((h, i) => t(h.w >= 12 * vm - 0.5 && h.h >= 12 * vm - 0.5, `${L} zone de tape ${i} ≥ 12 vmin (${(h.w / vm).toFixed(1)}×${(h.h / vm).toFixed(1)})`));
+    const hits = await R(page, '.hit'), cats = await R(page, '.cat'), left = N - I.found;
+    t(hits.length === left && cats.length === left, `${L} ${left} chats sur le tableau (${cats.length})`);
+    t(new Set(I.names).size === N, `${L} ${N} robes différentes`);
+    hits.forEach((h, i) => t(h.w >= 12 * vm - 0.5 && h.h >= 12 * vm - 0.5, `${L} zone de tape ${i} ≥ 12 vmin (${(h.w / vm).toFixed(1)})`));
+    hits.forEach((h, i) => t(inside(h, view), `${L} zone de tape ${i} dans l'écran`));
     hits.forEach((a, i) => hits.forEach((b, j) => { if (i < j) t(!inter(a, b), `${L} zones de tape ${i} et ${j} séparées`); }));
     cats.forEach((c, i) => {
-      t(c.left >= board.left - 0.5 && c.right <= board.right + 0.5 && c.top >= board.top - 0.5 && c.bottom <= board.bottom + 0.5, `${L} chat ${i} entier dans le tableau`);
+      t(inside(c, view), `${L} chat ${i} entier dans la partie visible`);
       t(c.h >= 2.5 * vm, `${L} chat ${i} pas minuscule (${(c.h / vm).toFixed(1)} vmin)`);
     });
   }
 
-  // amène le centre de la zone de tape d'un chat dans l'écran en glissant le tableau au doigt, renvoie le point à taper
-  async function reach(page, i) {
-    // point à taper : milieu de la partie visible de la zone de tape (x hors écran si moins de 60 % visible)
-    const pt = () => page.evaluate(i => { const r = __chat.state.cats[i].hit.getBoundingClientRect(), a = Math.max(r.left, 10), b = Math.min(r.right, innerWidth - 10);
-      return { x: b - a >= 0.6 * r.width ? (a + b) / 2 : r.left + r.width / 2, y: r.top + r.height / 2 }; }, i);
-    const vw = (await info(page)).vw, view = (await R(page, '#view'))[0];
-    let h = await pt();
-    for (let k = 0; k < 6 && (h.x < 20 || h.x > vw - 20); k++) {
-      const dx = Math.max(-vw * 0.6, Math.min(vw * 0.6, vw / 2 - h.x)), y = view.top + 40, x0 = vw / 2 - dx / 2;
-      // un vrai doigt laisse du temps entre deux gestes, et le glisser se joue à vitesse réelle (sans timeScale)
-      await page.evaluate(() => { gsap.globalTimeline.timeScale(1); }); await wait(500);
-      await page.mouse.move(x0, y); await page.mouse.down(); await page.mouse.move(x0 + dx, y, { steps: 25 }); await wait(250); await page.mouse.up();
-      await wait(900); await page.evaluate(() => { gsap.globalTimeline.timeScale(4); });
-      const h0 = h; h = await pt();
-      if (process.env.DEBUG) console.log('reach', i, Math.round(h0.x), '→', Math.round(h.x), 'drag', Math.round(x0), Math.round(dx), y, await page.evaluate(() => { const d = __chat.state.drag; return [d.enabled(), d.isDragging, d.isPressed, d.isThrowing, JSON.stringify(__chat.state.bounds)].join(' '); }));
-    }
-    if (h.x < 20 || h.x > vw - 20) { const ef = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e && (e.id || e.className); }, [vw / 2, view.top + 40]); throw new Error(`[${ef}] chat ${i} inatteignable au doigt (x=${Math.round(h.x)}, plateau ${JSON.stringify(await info(page))})`); }
-    return h;
+  const tapPoint = (page, i) => page.evaluate(i => { const r = __chat.state.cats[i].hit.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, i);
+
+  async function findCat(page, L, k) {
+    const i = await page.evaluate(() => __chat.state.cats.findIndex(c => !c.found));
+    const name = await page.evaluate(i => __chat.state.cats[i].name, i);
+    const h = await tapPoint(page, i);
+    await page.mouse.click(h.x, h.y);
+    t(await until(page, n => __chat.state.found === n, k, 1500), `${L} chat ${k} trouvé`);
+    t(await until(page, n => document.querySelectorAll('.slot.got').length === n, k, 3000), `${L} vignette ${k} arrivée dans la barre`);
+    t(await page.evaluate(n => !document.querySelector(`.cat[data-name="${n}"]`), name), `${L} chat ${k} disparu du tableau`);
+    await wait(120);
   }
 
   async function game(key, size) {
-    const L = `[${key} ${size.join('x')}]`;
+    const L0 = `[${key} ${size.join('x')}]`, rot = [size[1], size[0]], L1 = `[${key} ${size.join('x')}→${rot.join('x')}]`;
     const { ctx, page, errors } = await open('#s=' + key, size);
     let I = await info(page);
-    t(I.screen === 'play' && I.key === key, `${L} #s=${key} ouvre le tableau`);
-    await layoutChecks(page, L);
+    t(I.screen === 'play' && I.key === key, `${L0} #s=${key} ouvre le tableau`);
+    await layoutChecks(page, L0);
 
     // tape à côté : rien (une onde, pas de trouvaille)
     const miss = await page.evaluate(() => {
       const v = document.querySelector('#view').getBoundingClientRect(), hits = [...document.querySelectorAll('.hit')].map(h => h.getBoundingClientRect());
-      for (let y = v.top + 30; y < v.bottom; y += 23) for (let x = 30; x < v.right - 30; x += 29) if (!hits.some(r => x > r.left - 10 && x < r.right + 10 && y > r.top - 10 && y < r.bottom + 10)) return { x, y };
+      for (let y = v.top + 20; y < v.bottom - 10; y += 17) for (let x = 20; x < v.right - 20; x += 19) if (!hits.some(r => x > r.left - 8 && x < r.right + 8 && y > r.top - 8 && y < r.bottom + 8)) return { x, y };
     });
     await page.mouse.click(miss.x, miss.y); await wait(80);
-    t((await info(page)).found === 0, `${L} tape à côté = rien`);
-    t(await page.evaluate(() => !!document.querySelector('.onde')), `${L} tape à côté = petite onde`);
+    t((await info(page)).found === 0, `${L0} tape à côté = rien`);
+    t(await page.evaluate(() => !!document.querySelector('.onde')), `${L0} tape à côté = petite onde`);
 
-    // glisser (portrait) : le tableau bouge, aucune trouvaille même en partant d'un chat
-    if (I.bw > I.vw) {
-      const h = await reach(page, 0), x0 = (await info(page)).x;
-      const room = (await info(page)).x - (await page.evaluate(() => __chat.state.bounds.minX)), dx = room > 200 ? -160 : 160;
-      await wait(500); await page.mouse.move(h.x, h.y); await page.mouse.down(); await page.mouse.move(h.x + dx, h.y + 5, { steps: 8 }); await page.mouse.up(); await wait(500);
-      I = await info(page);
-      t(I.found === 0, `${L} glisser depuis un chat ne le trouve pas`);
-      t(Math.abs(I.x - x0) > 40, `${L} glisser fait défiler le tableau (${Math.round(I.x - x0)} px)`);
-    }
+    // pas de défilement : un glisser au doigt (parti d'un chat) ne bouge pas le tableau et ne trouve rien
+    const h0 = await tapPoint(page, 0);
+    await wait(500); await page.mouse.move(h0.x, h0.y); await page.mouse.down();
+    await page.mouse.move(h0.x + (h0.x > I.vw / 2 ? -150 : 150), h0.y + 10, { steps: 10 }); await page.mouse.up(); await wait(400);
+    const I2 = await info(page);
+    t(Math.abs(I2.x - I.x) < 0.5 && Math.abs(I2.y - I.y) < 0.5, `${L0} pas de défilement au doigt`);
+    t(I2.found === 0, `${L0} glisser depuis un chat ne le trouve pas`);
 
-    // trouver les 5 chats au doigt
-    for (let i = 0; i < 5; i++) {
-      const h = await reach(page, i);
-      await page.mouse.click(h.x, h.y);
-      t(await until(page, n => __chat.state.found === n, i + 1, 1500), `${L} chat ${i + 1} trouvé`);
-      t(await until(page, n => document.querySelectorAll('.slot.got').length === n, i + 1, 3000), `${L} vignette ${i + 1} arrivée dans la barre`);
-    }
-    t(await until(page, () => document.querySelectorAll('canvas').length > 0, null, 3000), `${L} confettis`);
-    t(await until(page, () => __chat.state.screen === 'end' && !document.querySelector('#end').classList.contains('hidden'), null, 5000), `${L} écran de fin`);
-    t((await R(page, '#end .card')).length === 2, `${L} fin : 2 vignettes de tableaux`);
+    for (let k = 1; k <= 3; k++) await findCat(page, L0, k);
+    // tourner l'écran en pleine partie : nouvelle image, chats restants replacés, rien de perdu
+    const before = await info(page);
+    await page.setViewportSize({ width: rot[0], height: rot[1] });
+    await wait(500); await bgReady(page); await wait(200);
+    I = await info(page);
+    t(I.found === 3 && I.slots === 3, `${L1} rotation : les 3 trouvés restent trouvés (${I.found}, ${I.slots} cases)`);
+    t(I.left === before.left, `${L1} rotation : les mêmes chats restent à trouver`);
+    await layoutChecks(page, L1);
+    for (let k = 4; k <= N; k++) await findCat(page, L1, k);
+
+    t(await until(page, () => document.querySelectorAll('canvas').length > 0, null, 3000), `${L1} confettis`);
+    t(await until(page, () => __chat.state.screen === 'end' && !document.querySelector('#end').classList.contains('hidden'), null, 5000), `${L1} écran de fin`);
+    t((await R(page, '#end .card')).length === 2, `${L1} fin : 2 vignettes de tableaux`);
+    t((await R(page, '.cat')).length === 0, `${L1} fin : plus aucun chat sur le tableau`);
 
     // ▶️ : nouvelle partie, nouveau tirage
-    const before = (await info(page)).draw; let changed = false;
+    const drawn = (await info(page)).draw; let changed = false;
     for (let k = 0; k < 3 && !changed; k++) {
       const a = (await R(page, '#again'))[0];
       await page.mouse.click(a.left + a.w / 2, a.top + a.h / 2); await wait(150);
       I = await info(page);
-      changed = I.draw !== before;
+      changed = I.draw !== drawn;
       if (!changed) await page.evaluate(() => { __chat.state.screen = 'end'; document.querySelector('#end').classList.remove('hidden'); });
     }
-    t(I.screen === 'play' && I.found === 0 && I.slots === 0, `${L} ▶️ relance une partie (${I.screen}, ${I.found})`);
-    t(changed, `${L} ▶️ tire de nouveaux chats`);
+    t(I.screen === 'play' && I.found === 0 && I.slots === 0, `${L1} ▶️ relance une partie (${I.screen}, ${I.found})`);
+    t(changed, `${L1} ▶️ tire de nouveaux chats`);
+    await layoutChecks(page, L1 + ' ▶️');
+    t(errors.length === 0, `${L0} pas d'erreur JS ${errors.join(' | ')}`);
+    await ctx.close();
+  }
+
+  // tirage répété : 10 chats posables à chaque fois, à toutes les tailles (sans navigateur lent : dans la page)
+  async function draws(key, size) {
+    const L = `[${key} ${size.join('x')} tirages]`;
+    const { ctx, page, errors } = await open('#s=' + key, size);
+    const r = await page.evaluate(() => { const seen = new Set(); let ok = 0; for (let i = 0; i < 40; i++) { try { const c = __chat.draw(__chat.state.geo); if (c.length === 10) ok++; c.forEach(x => seen.add(x.hide.id)); } catch (e) {} } return { ok, n: seen.size, vis: __chat.state.geo.P.hides.length }; });
+    t(r.ok === 40, `${L} 40 tirages sur 40 réussis (${r.ok})`);
+    t(r.n >= 12, `${L} le tirage varie (${r.n} cachettes utilisées sur ${r.vis})`);
     t(errors.length === 0, `${L} pas d'erreur JS ${errors.join(' | ')}`);
     await ctx.close();
   }
 
   async function menuAndHints() {
-    // menu : 2 tableaux, une tape lance la partie ; fin → vignette = changer de tableau
+    // menu : 2 tableaux, une tape lance la partie
     let { ctx, page, errors } = await open('', [1280, 800]);
     let I = await info(page);
     t(I.screen === 'menu', '[menu] sans #s = menu');
@@ -148,25 +170,21 @@ const srv = http.createServer((req, res) => {
     t(errors.length === 0, `[menu] pas d'erreur JS ${errors.join(' | ')}`);
     await ctx.close();
 
-    // indices au téléphone portrait : lueur large après 15 s, l'image glisse vers le chat, lueur resserrée après 30 s
+    // indices au téléphone portrait : lueur large après 15 s, resserrée après 30 s, centrée sur un chat restant
     ({ ctx, page, errors } = await open('#s=cour', [412, 915]));
     await page.evaluate(() => { gsap.globalTimeline.timeScale(20); });
-    // on cache le premier chat hors de l'écran pour voir le tableau glisser
-    await page.evaluate(() => { const st = __chat.state, b = document.querySelector('#board'); const c = st.cats.reduce((a, c) => Math.abs(c.xPct - 50) > Math.abs(a.xPct - 50) ? c : a); st.hintCat = c;
-      gsap.set(b, { x: c.xPct < 50 ? st.bounds.minX : st.bounds.maxX }); st.drag.update(); });
     t(await until(page, () => !!document.querySelector('.glow'), null, 3000), '[indice] lueur après 15 s');
     await wait(400);
-    const g = await page.evaluate(() => { const st = __chat.state, c = st.hintCat, r = c.el.getBoundingClientRect(), gl = document.querySelector('.glow').getBoundingClientRect();
-      return { cx: r.left + r.width / 2, gx: gl.left + gl.width / 2, gw: gl.width, vw: innerWidth }; });
-    t(Math.abs(g.cx - g.gx) < 3, '[indice] lueur centrée sur un chat restant');
-    t(g.cx > 0 && g.cx < g.vw, `[indice] le tableau a glissé vers le chat caché (${Math.round(g.cx)} / ${g.vw})`);
+    const g = await page.evaluate(() => { const c = __chat.state.hintCat, r = c.el.getBoundingClientRect(), gl = document.querySelector('.glow').getBoundingClientRect();
+      return { cx: r.left + r.width / 2, gx: gl.left + gl.width / 2, gw: gl.width, found: c.found }; });
+    t(Math.abs(g.cx - g.gx) < 3 && !g.found, '[indice] lueur centrée sur un chat restant');
     t(await until(page, w => document.querySelector('.glow') && document.querySelector('.glow').getBoundingClientRect().width < w * 0.7, g.gw, 3000), '[indice] lueur resserrée après 30 s');
     t(errors.length === 0, `[indice] pas d'erreur JS ${errors.join(' | ')}`);
     await ctx.close();
   }
 
   try {
-    for (const key of ONLY) for (const size of SIZES) await game(key, size);
+    for (const key of ONLY) for (const size of SIZES) { await draws(key, size); await game(key, size); }
     if (!process.argv.includes('--only') && !process.argv.includes('--size')) await menuAndHints();
   } catch (e) { bad++; console.log('FAIL exception ' + e.stack.split('\n').slice(0, 4).join(' < ')); }
   await browser.close(); srv.close();

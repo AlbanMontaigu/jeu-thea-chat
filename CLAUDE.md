@@ -1,40 +1,42 @@
 # Trouve le chat (jeu de Théa)
 
-Pas encore en ligne (app Coolify, sous-domaine et entrée dans l'accueil : à faire par Clawd). Le genre « Find the Cat » : un grand tableau peint, très détaillé (gens, objets), où 5 chats sont cachés ; on les tape pour les trouver. 2 tableaux : la cour du café (`cour`) et le marché de Noël (`marche`). Règles, contenu, état : `README.md`.
+En ligne sur chat.montaigu.org. Le genre « Find the Cat » : un grand tableau peint, très détaillé (gens, objets), où 10 chats sont cachés ; on les tape pour les trouver. 2 tableaux : la cour du café (`cour`) et le marché de Noël (`marche`). Règles, contenu, état : `README.md`.
 
 ## Fichiers (où chercher)
 
-- `game.js` : **moteur** — état (`state` : `screen` menu/play/end, `key`, `cats`, `found`, `drag`, `bounds`, `hintCat`, `scope`), tirage (`box`, `draw`), mise en page (`layout`, `center`), chats (`place` : `.cat` + `.hit` + `.ring`), écrans (`menu`, `play`, `end`), tapes (`tap`, `ripple`, `found`, `fly`), indices (`armHint`, `hint`), fête (`fete`). Test : `window.__chat`.
-- `content.js` : **contenu** — `CHATS` (autocollants : taille, `pose`, `k`), `SCENES` (tableaux : `hides` = cachettes en % de l'image), `SETTINGS` (nombre, échelle, zones de tape, indices, couleurs).
-- `style.css` : barre du haut (kit + 5 cases), tableau, menu, fin.
-- `art/<tableau>/bg.webp` (2560×1429, q72) + `thumb.webp` ; `art/chats/*.webp` (12 chats détourés, 360 px).
-- `art-src/` (gitignoré) : consignes et images Gemini d'origine (`bg.png` retenu, `bg-v*.png` écartés : chevaux de manège, tête de lion sur la fontaine), planche `spr/chats1.png`.
+- `game.js` : **moteur** — état (`state` : `screen` menu/play/end, `key`, `cats`, `found`, `all`, `geo`, `hintCat`, `scope`), mise en page (`geometry`, `layout`, `fitSlots`), tirage (`box`, `assign`, `draw`, `drawAll`, `rearrange`), chats (`place` : `.cat` + `.hit`, en px dans le plateau), écrans (`menu`, `play`, `end`), tapes (`tap`, `ripple`, `found`, `fly`), rotation (`relayout`), indices (`armHint`, `hint`), fête (`fete`). Test : `window.__chat`.
+- `content.js` : **contenu** — `CHATS` (36 autocollants : taille, `pose`, `k`), `SCENES` (tableaux : `l` paysage et `p` portrait, chacun `w`, `h`, `hides` = cachettes en % de SON image), `SETTINGS` (nombre, échelle, taille plancher `minS`, zones de tape, indices).
+- `style.css` : barre du haut (kit + 10 cases ; grille posée par `fitSlots`, 1 ou 2 rangées), tableau, menu, fin.
+- `art/<tableau>/bg-l.webp` (2560×1429, q72), `bg-p.webp` (1600×2385, portrait repeint, q74) + `thumb.webp` ; `art/chats/*.webp` (36 chats détourés, 360 px ; têtes qui dépassent rognées au trait du rebord et à la largeur du chat).
+- `art-src/` (gitignoré) : consignes et images Gemini d'origine (`bg.png` paysage retenu, `bg-p.png` portrait, `bg-v*.png` écartés : chevaux de manège, tête de lion sur la fontaine), planches `spr/chats1.png`, `chats2.png`, `chats3.png` (+ `.txt`).
 - `tools/` : `play-check.js` (test), `shot.js` (captures), `gemini-img.py` / `cutout.py` (copies de `jeu-thea-cherche`), `make-sounds.py`, `make-icons.js`.
 - `sounds/` : miaou ×3, pop, fête (synthèse, aucune voix). `sw.js` : hors ligne (`FILES` = tout ce qui est servi). `thea-kit.js` : copie du kit, ne pas modifier ici.
 
 ## Règles du moteur
 
-- Le tableau garde ses proportions et prend **toute la hauteur** sous la barre ; plus large que l'écran (portrait, téléphone, 4:3) → il glisse au doigt (Draggable `type: 'x'`, inertie, bornes) ; plus étroit → centré. Une tape = `onClick` de Draggable (`minimumMovement` 8) : un glisser ne trouve jamais de chat.
-- Rien n'est posé sur le tableau : boutons du kit (`TheaKit.dock`) et cases des chats sont dans la barre. `.view` a `z-index: 0` et Draggable `zIndexBoost: false` (sinon le tableau passe devant l'écran de fin).
-- Tirage : 5 cachettes et 5 robes différentes, pose compatible (`p` de la cachette ∋ `pose` du chat), miroir au hasard, zones de tape (carré ≥ `SETTINGS.hit` % de la hauteur ≈ 12 vmin) jamais l'une sur l'autre.
-- Taille d'un chat = `s` (cachette, perspective) × `SETTINGS.scale` × `k` (chat). « Tête qui dépasse » (`peek`) : bas de l'image posé sur l'arête (`y`).
+- Comme `jeu-thea-cherche` : **une image par orientation** (`bg-l` / `bg-p`, portrait repeint par Gemini avec le paysage en référence, pas un recadrage), recadrée **cover** (jamais étirée) : le plateau `#board` = l'image à l'échelle de recouvrement, centrée, la vue coupe le débord. **Rien ne défile** (plus de Draggable).
+- Une tape = `pointerdown` puis `pointerup` à moins de 12 px : un glisser ne trouve jamais de chat.
+- Rien n'est posé sur le tableau : boutons du kit (`TheaKit.dock`) et 10 cases dans la barre ; `fitSlots` (au `ResizeObserver` de `.slots`) choisit 1 rangée ou 2 × 5 (portrait : barre de 20 vmin) sans débordement.
+- Tirage : 10 cachettes et 10 robes différentes, pose compatible (`p` de la cachette ∋ `pose` du chat), miroir au hasard, **seulement les cachettes dont le chat est entier dans la partie visible** (cover), zones de tape (carré ≥ `SETTINGS.hit` vmin, gardé dans l'écran) jamais l'une sur l'autre.
+- Taille d'un chat = max(`s` % de la hauteur de l'image, `minS` vmin) × `SETTINGS.scale` × `k` (chat). « Tête qui dépasse » (`peek`) : bas de l'image posé sur l'arête (`y`).
+- Chat trouvé : il grossit, fait un bond et s'envole vers sa case (`fly`) ; il **disparaît** du tableau (plus de rond).
+- `resize` (rotation, plein écran) → `relayout` : image de l'orientation, recadrage, `rearrange` replace les chats restants (mêmes robes ; au pire une robe change si aucune cachette visible ne l'accepte), les trouvés restent trouvés.
 - Tout ce qu'un écran lance passe par `own()` et meurt au changement d'écran (`clearScope`). Attentes : `gsap.delayedCall`.
-- Indices : lueur large à 15 s sans trouver, resserrée à 30 s, le tableau glisse vers le chat s'il est hors de l'écran (un appui du doigt arrête ce glissement).
-- Liens : `#s=cour` / `#s=marche` (tableau direct, pour le portail) ; `#s=cour&all=1` met un chat sur **chaque** cachette (pour vérifier les cachettes).
+- Indices : lueur large (`glow1` vmin) à 15 s sans trouver, resserrée à 30 s.
+- Liens : `#s=cour` / `#s=marche` (tableau direct, pour le portail) ; `#s=cour&all=1` met un chat sur **chaque** cachette visible (pour vérifier les cachettes).
 
 ## Ajouter un tableau
 
-Consignes Gemini comme `art-src/cour/bg.txt` (liste explicite : aucun animal, ni statue, ni fontaine à tête de lion, ni manège à chevaux), `python3 tools/gemini-img.py art-src/X/bg.png --ratio 16:9 < bg.txt` (hors sandbox), regarder l'image, webp 2560 + thumb 640, entrée dans `SCENES` (cachettes mesurées sur une grille de l'image), `sw.js`, puis `node tools/shot.js /tmp/chat-shots 1920x1072:X:all` et regarder chaque chat.
+Consignes Gemini comme `art-src/cour/bg.txt` (liste explicite : aucun animal, ni statue, ni fontaine à tête de lion, ni manège à chevaux), `python3 tools/gemini-img.py art-src/X/bg.png --ratio 16:9 < bg.txt` puis portrait `--ratio 2:3 --ref art-src/X/bg.png < bg-p.txt` (hors sandbox), regarder les images, webp (`bg-l` 2560, `bg-p` 1600) + thumb 640, entrée dans `SCENES` (`l` et `p`, ≥ 16 cachettes chacune, mesurées sur une grille de l'image, au centre plutôt qu'aux bords rognés : haut/bas en paysage téléphone, gauche/droite en portrait téléphone), `sw.js`, puis `node tools/shot.js /tmp/chat-shots 1280x800:X:all 800x1280:X:all` et regarder chaque chat.
 
 ## Tester (obligatoire avant mise en ligne)
 
-- `node tools/play-check.js 2>&1 | tail -20` : parties complètes au doigt (2 tableaux × 1280×800, 800×1280, 412×915 : mise en page, tape à côté, glisser, 5 trouvailles, vignettes, fête, ▶️ = nouveau tirage), menu, indices. `--only cour --size 412x915` pour un cas.
-- `node tools/shot.js /tmp/chat-shots` : menu + début de partie paysage/portrait + 3 chats trouvés ; modes `start|all|found3|end` (`taille:tableau:mode`).
-- Dans un test, une tape synthétique suivie aussitôt d'un appui : l'appui est ignoré → laisser ~0,5 s entre deux gestes, et glisser à `timeScale(1)`.
+- `node tools/play-check.js 2>&1 | tail -20` : 40 tirages + une partie complète au doigt par tableau × taille (1280×800, 1024×768, 800×1280, 412×915, 915×412 : cover sans déformation, barre de 10 cases, tape à côté, glisser sans effet, 3 trouvailles, **rotation** en pleine partie, 7 trouvailles, chat absent après trouvaille, fête, ▶️ = nouveau tirage), menu, indices. `--only cour --size 412x915` pour un cas (~5 min la suite).
+- `node tools/shot.js /tmp/chat-shots` : menu + début, 3 trouvés et `all` en paysage/portrait ; modes `start|all|found3|end` (`taille:tableau:mode`).
 
 ## Mise en ligne
 
-Pas encore d'app Coolify (Clawd). Ensuite : `python3 ../jeux-thea/tools/build.py .`, commit, `git push`, `python3 ~/.openclaw/scripts/coolify-deploy.py chat`.
+Tests verts → `python3 ../jeux-thea/tools/build.py .` → commit → `git push` → `python3 ~/.openclaw/scripts/coolify-deploy.py chat` (Coolify construit depuis GitHub).
 
 <!-- COMMUN:DEBUT (bloc synchronisé depuis jeux-thea/docs/CLAUDE-commun.md, ne pas éditer ici) -->
 ## Consignes communes aux jeux de Théa

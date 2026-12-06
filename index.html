@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="thea-build" content="20261205-2320-689315">
+  <meta name="thea-build" content="20261206-1811-dee839">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -17,14 +17,14 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-screen="menu">
-  <!-- Barre du haut : boutons du kit (rangés dedans) + les 5 cases des chats à trouver -->
+  <!-- Barre du haut : boutons du kit (rangés dedans) + les 10 cases des chats à trouver -->
   <header class="bar">
     <div class="kit"></div>
     <div id="slots" class="slots"></div>
   </header>
 
   <main class="stage">
-    <!-- Le tableau : hauteur pleine, glisse horizontalement s'il est plus large que l'écran -->
+    <!-- Le tableau : l'image de l'orientation remplit tout l'espace (recadrage cover, jamais étirée) -->
     <div id="view" class="view">
       <div id="board" class="board"><img id="bg" alt="" draggable="false"></div>
     </div>
@@ -38,8 +38,6 @@
   </main>
 
   <script src="vendor/gsap.min.js"></script>
-  <script src="vendor/Draggable.min.js"></script>
-  <script src="vendor/InertiaPlugin.min.js"></script>
   <script src="vendor/MotionPathPlugin.min.js"></script>
   <script src="vendor/howler.core.min.js"></script>
   <script src="vendor/confetti.browser.js"></script>
