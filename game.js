@@ -233,6 +233,8 @@ function hint() {
   Object.assign(g.style, { left: (c.b.cx - d / 2) + 'px', top: (c.b.cy - d / 2) + 'px', width: d + 'px', height: d + 'px' });
   board.insertBefore(g, board.querySelector('.cat'));
   own(gsap.fromTo(g, { opacity: 0.2, scale: 0.9 }, { opacity: 0.9, scale: 1.08, duration: 0.8, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
+  // la lueur seule ne se voyait pas sur les décors peints (Alban, 07/12/2026) : projecteur + main qui tape le chat
+  if (window.TheaKit && TheaKit.show) TheaKit.show({ on: [c.el], tap: c.el, pad: 2 });
 }
 
 /* ---------- fête ---------- */
