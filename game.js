@@ -13,6 +13,13 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i 
 const vmin = () => Math.min(innerWidth, innerHeight) / 100;
 // tout ce qu'un écran lance (attentes, boucles) : tué au changement d'écran
 const own = t => (state.scope.push(t), t);
+/* décoration sans fin (pulsation) : animation du navigateur sur `scale`/`opacity`, jouée par le GPU sans repeindre (FRAMEWORK § 17) ;
+   aller-retour sine.inOut comme le yoyo GSAP ; kill() pour own()/clearScope */
+function pulse(els, kf, s, stagger = 0) {
+  const a = [...(typeof els === 'string' ? document.querySelectorAll(els) : [els])].map((el, i) =>
+    el.animate(kf, { duration: s * 1000, delay: i * stagger * 1000, iterations: Infinity, direction: 'alternate', easing: 'cubic-bezier(.37,0,.63,1)', fill: 'backwards' }));
+  return { kill: () => a.forEach(x => x.cancel()) };
+}
 function clearScope() { state.scope.forEach(t => t.kill()); state.scope = []; gsap.killTweensOf([board, '.cat', '.glow', '.slot img']); }
 
 const SND = window.Howl ? {
@@ -147,7 +154,7 @@ function show(screen) {
 function menu() {
   clearScope(); show('menu'); state.key = null; aide.stop();
   history.replaceState(null, '', location.pathname + location.search);
-  own(gsap.delayedCall(10, () => own(gsap.to('#menu .card', { scale: 1.05, duration: 0.6, yoyo: true, repeat: -1, stagger: 0.3, ease: 'sine.inOut' }))));
+  own(gsap.delayedCall(10, () => own(pulse('#menu .card', { scale: [1, 1.05] }, 0.6, 0.3))));
 }
 
 function play(key, opts = {}) {
@@ -232,7 +239,7 @@ function hint() {
   const g = document.createElement('div'); g.className = 'glow';
   Object.assign(g.style, { left: (c.b.cx - d / 2) + 'px', top: (c.b.cy - d / 2) + 'px', width: d + 'px', height: d + 'px' });
   board.insertBefore(g, board.querySelector('.cat'));
-  own(gsap.fromTo(g, { opacity: 0.2, scale: 0.9 }, { opacity: 0.9, scale: 1.08, duration: 0.8, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
+  own(pulse(g, { opacity: [0.2, 0.9], scale: [0.9, 1.08] }, 0.8));
   // la lueur seule ne se voyait pas sur les décors peints (Alban, 07/12/2026) : projecteur + main qui tape le chat
   if (window.TheaKit && TheaKit.show) TheaKit.show({ on: [c.el], tap: c.el, pad: 2 });
 }
@@ -250,7 +257,7 @@ function fete() {
 function end() {
   show('end');
   own(gsap.fromTo('#again', { scale: 0 }, { scale: 1, duration: 0.5, ease: 'back.out(2)' }));
-  own(gsap.delayedCall(10, () => own(gsap.to('#again', { scale: 1.08, duration: 0.6, yoyo: true, repeat: -1, ease: 'sine.inOut' }))));
+  own(gsap.delayedCall(10, () => own(pulse('#again', { scale: [1, 1.08] }, 0.6))));
 }
 
 /* ---------- mise en route ---------- */

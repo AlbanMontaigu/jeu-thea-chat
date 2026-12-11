@@ -41,4 +41,5 @@ Tableaux et chats peints par Gemini (consignes dans `art-src/`, gitignoré), à 
 ```sh
 node tools/play-check.js 2>&1 | tail -20      # parties complètes au doigt simulé, 5 tailles d'écran, rotation en pleine partie
 node tools/shot.js /tmp/chat-shots             # captures (menu, début, 3 trouvés, une cachette = un chat)
+node ../jeux-thea/tools/perf-check.js . 2>&1 | tail -30   # fluidité sur la tablette (scénario tools/perf-scenario.js, FRAMEWORK § 17)
 ```

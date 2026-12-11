@@ -9,7 +9,7 @@ En ligne sur chat.montaigu.org. Le genre « Find the Cat » : un grand tableau p
 - `style.css` : barre du haut (kit + 10 cases ; grille posée par `fitSlots`, 1 ou 2 rangées), tableau, menu, fin.
 - `art/<tableau>/bg-l.webp` (2560×1429, q72), `bg-p.webp` (1600×2385, portrait repeint, q74) + `thumb.webp` ; `art/chats/*.webp` (36 chats détourés, 360 px ; têtes qui dépassent rognées au trait du rebord et à la largeur du chat).
 - `art-src/` (gitignoré) : consignes et images Gemini d'origine (`bg.png` paysage retenu, `bg-p.png` portrait, `bg-v*.png` écartés : chevaux de manège, tête de lion sur la fontaine), planches `spr/chats1.png`, `chats2.png`, `chats3.png` (+ `.txt`).
-- `tools/` : `play-check.js` (test), `shot.js` (captures), `gemini-img.py` / `cutout.py` (copies de `jeu-thea-cherche`), `make-sounds.py`, `make-icons.js`.
+- `tools/` : `play-check.js` (test), `shot.js` (captures), `perf-scenario.js` (mesure de fluidité, FRAMEWORK § 17), `gemini-img.py` / `cutout.py` (copies de `jeu-thea-cherche`), `make-sounds.py`, `make-icons.js`.
 - `sounds/` : miaou ×3, pop, fête (synthèse, aucune voix). `sw.js` : hors ligne (`FILES` = tout ce qui est servi). `thea-kit.js` : copie du kit, ne pas modifier ici.
 
 ## Règles du moteur
@@ -22,6 +22,7 @@ En ligne sur chat.montaigu.org. Le genre « Find the Cat » : un grand tableau p
 - **Fondu dans le décor** : `teinte` (filtre CSS) par tableau dans `SCENES` (défaut `SETTINGS.teinte`), posée en `--teinte` sur `#board` ; image à 93 % d'opacité, ombre douce au sol (`.cat::before`, pas pour `peek`). Chat trouvé (`.up`), envol et case : vraies couleurs. Toute nouvelle cachette se vérifie à l'œil (`shot.js` mode `all`).
 - Chat trouvé : il grossit, fait un bond et s'envole vers sa case (`fly`) ; il **disparaît** du tableau (plus de rond).
 - `resize` (rotation, plein écran) → `relayout` : image de l'orientation, recadrage, `rearrange` replace les chats restants (mêmes robes ; au pire une robe change si aucune cachette visible ne l'accepte), les trouvés restent trouvés.
+- Pulsations sans fin (cartes de l'accueil, ▶️ de la fin, lueur de l'aide) : `pulse()` = animation du navigateur sur `scale`/`opacity` (pas de boucle GSAP `repeat: -1`, qui repeignait 110 tuiles/s), arrêtée par `own()`/`clearScope`.
 - Tout ce qu'un écran lance passe par `own()` et meurt au changement d'écran (`clearScope`). Attentes : `gsap.delayedCall`.
 - Indices : lueur large (`glow1` vmin) à 15 s sans trouver, resserrée à 30 s.
 - Liens : `#s=<clé>` (tableau direct, pour le portail : un raccourci emoji par tableau) ; `#s=cour&all=1` met un chat sur **chaque** cachette visible (pour vérifier les cachettes).
