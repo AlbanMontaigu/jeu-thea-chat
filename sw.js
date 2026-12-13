@@ -1,6 +1,6 @@
 /* Mode hors ligne : garde tous les fichiers du jeu en cache.
    VERSION suit le numéro de build : écrite par jeux-thea/tools/build.py, jamais à la main. */
-const VERSION = 'chat-20261213-2257-907ac2';
+const VERSION = 'chat-20261214-0024-671f75';
 const FILES = [
   './', './index.html', './style.css', './content.js', './game.js', './thea-kit.js',
   './vendor/gsap.min.js', './vendor/MotionPathPlugin.min.js',
@@ -17,7 +17,7 @@ const FILES = [
   './art/chats/tete-siamois.webp', './art/chats/tete-tuxedo.webp', './art/chats/tigre-blanc.webp', './art/chats/tigre-couche.webp', './art/chats/tuxedo-assis.webp',
   './art/chats/tuxedo.webp',
   './sounds/miaou1.wav', './sounds/miaou2.wav', './sounds/miaou3.wav', './sounds/pop.wav', './sounds/fete.wav',
-  './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
 ];
 
 self.addEventListener('install', e => {
@@ -25,8 +25,9 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
+  // seulement les caches de CE jeu (« <jeu>-<build> ») : tous les jeux partagent l'origine thea.montaigu.org (14/12/2026)
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k !== VERSION && k.split('-')[0] === VERSION.split('-')[0]).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
