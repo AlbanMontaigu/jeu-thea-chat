@@ -2,14 +2,15 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
 body { display: flex; flex-direction: column; height: 100dvh; background: #fdf1e2; font-family: system-ui, sans-serif;
-  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none;
+  padding-bottom: var(--sab, 0px); }   /* zones sûres Android (kit) : la barre de navigation en bas reste hors du jeu */
 img { -webkit-user-drag: none; user-select: none; }
 button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
 .hidden { display: none !important; }
 
 /* barre du haut */
-.bar { position: relative; flex: none; display: flex; align-items: center; gap: 2vmin; height: 13vmin;
-  padding: 0 2vmin; background: #f4b97a; box-shadow: 0 .4vmin 1.2vmin rgba(90, 50, 20, .25); z-index: 5; --tk-size: 9vmin; }
+.bar { position: relative; flex: none; display: flex; align-items: center; gap: 2vmin; height: calc(13vmin + var(--sat, 0px));
+  padding: var(--sat, 0px) calc(2vmin + var(--sar, 0px)) 0 calc(2vmin + var(--sal, 0px));   /* le fond de la barre passe sous la barre d'état */ background: #f4b97a; box-shadow: 0 .4vmin 1.2vmin rgba(90, 50, 20, .25); z-index: 5; --tk-size: 9vmin; }
 .bar .kit { display: flex; align-items: center; gap: 1.6vmin; flex: none; }
 .slots { flex: 1; min-width: 0; height: 100%; padding: 1vmin 0; display: grid; justify-content: center; align-content: center; }
 body[data-screen="menu"] .slots { visibility: hidden; }
@@ -21,7 +22,7 @@ body:not([data-screen="play"]) .bar .tk-help { visibility: hidden; }   /* bouton
 .slot.got { background: #fffaf0; box-shadow: inset 0 0 0 .5vmin #ffb347; }
 
 /* le tableau */
-.stage { position: relative; flex: 1; min-height: 0; }
+.stage { position: relative; flex: 1; min-height: 0; margin: 0 var(--sar, 0px) 0 var(--sal, 0px); }
 .view { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: #c9a27c; }
 .board { position: absolute; left: 0; top: 0; }
 .board > * { pointer-events: none; }
@@ -54,7 +55,7 @@ body:not([data-screen="play"]) .bar .tk-help { visibility: hidden; }   /* bouton
 #again { width: 30vmin; height: 30vmin; border-radius: 50%; background: #ff8a4c; box-shadow: 0 1.2vmin 0 #d9612a, 0 2vmin 4vmin rgba(90, 50, 20, .35); flex: none; }
 #again svg { width: 60%; height: 60%; margin-left: 6%; }
 @media (orientation: portrait) {
-  .bar { height: 20vmin; }   /* place pour 2 rangées de 5 cases si une seule ne tient pas */
+  .bar { height: calc(20vmin + var(--sat, 0px)); }   /* place pour 2 rangées de 5 cases si une seule ne tient pas */
   .slots { padding: 1.6vmin 0; }
   .screen, .cards { flex-direction: column; }
   #menu .cards { flex-direction: row; }
