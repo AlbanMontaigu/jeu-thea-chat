@@ -11,7 +11,6 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
 .bar { position: relative; flex: none; display: flex; align-items: center; gap: 2vmin; height: 13vmin;
   padding: 0 2vmin; background: #f4b97a; box-shadow: 0 .4vmin 1.2vmin rgba(90, 50, 20, .25); z-index: 5; --tk-size: 9vmin; }
 .bar .kit { display: flex; align-items: center; gap: 1.6vmin; flex: none; }
-.bar .tk-build { position: absolute; right: 1vmin; bottom: .2vmin; margin: 0; }
 .slots { flex: 1; min-width: 0; height: 100%; padding: 1vmin 0; display: grid; justify-content: center; align-content: center; }
 body[data-screen="menu"] .slots { visibility: hidden; }
 body:not([data-screen="play"]) .bar .tk-help { visibility: hidden; }   /* bouton d'aide 👆 : seulement en partie */
@@ -63,3 +62,6 @@ body:not([data-screen="play"]) .bar .tk-help { visibility: hidden; }   /* bouton
   #end .cards { flex-direction: row; max-width: none; }
   #end .card { width: min(28vw, 14vh); }
 }
+
+/* date du build (kit) tout en haut à droite de l'écran : les cases commencent sous elle */
+.slots { padding-top: calc(.9vmin + max(9px, 1.4vmin)); }

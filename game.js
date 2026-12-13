@@ -295,7 +295,7 @@ function route() {
 addEventListener('hashchange', route);
 route();
 
-if (window.TheaKit) { TheaKit.dock($('.bar .kit')); if (TheaKit.buildIn) TheaKit.buildIn($('.bar')); }
+if (window.TheaKit) TheaKit.dock($('.bar .kit'));
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
 window.__chat = { state, play, menu, layout, relayout, draw, SCENES, CHATS, SETTINGS };
