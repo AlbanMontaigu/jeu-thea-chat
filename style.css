@@ -65,4 +65,4 @@ body:not([data-screen="play"]) .bar .tk-help { visibility: hidden; }   /* bouton
 }
 
 /* date du build (kit) tout en haut à droite de l'écran : les cases commencent sous elle */
-.slots { padding-top: calc(.9vmin + max(9px, 1.4vmin)); }
+.slots { padding-top: calc(2.4vmin + max(9px, 1.4vmin)); }
