@@ -73,12 +73,15 @@ function box(g, hide, name) {
   const m = 2, vis = fx - w / 2 + g.ox >= m && fx + w / 2 + g.ox <= g.W - m && fy - h + g.oy >= m && fy + g.oy <= g.H - m;
   return { h, w, cx, cy, side, hx, hy, vis };
 }
-const clash = (a, b) => a.hx < b.hx + b.side && b.hx < a.hx + a.side && a.hy < b.hy + b.side && b.hy < a.hy + a.side;
+// deux zones de tape trop proches (gap = écart voulu entre elles, en px)
+const clash = (a, b, gap = 0) => a.hx < b.hx + b.side + gap && b.hx < a.hx + a.side + gap && a.hy < b.hy + b.side + gap && b.hy < a.hy + a.side + gap;
 const fits = (hide, name) => hide.p.split(' ').includes(CHATS[name].pose);
 // place les chats `cats` (nom fixé ou null = à choisir) sur des cachettes visibles ; renvoie [{hide, name, b}] ou null
 function assign(g, cats, taken) {
   const names = Object.keys(CHATS);
   for (let attempt = 0; attempt < 400; attempt++) {
+    // chats bien espacés ; si le tableau recadré est trop serré, l'écart se réduit peu à peu (jamais de zones l'une sur l'autre)
+    const gap = SETTINGS.gap * vmin() * Math.min(1, Math.max(0, (300 - attempt) / 200));
     const hides = shuffle(g.P.hides.slice()), out = [], used = new Set(taken);
     cats.forEach(c => c.name && used.add(c.name));
     for (const c of shuffle(cats.slice())) {
@@ -89,7 +92,7 @@ function assign(g, cats, taken) {
         for (const name of cand) {
           if (!fits(hide, name)) continue;
           const b = box(g, hide, name);
-          if (!b.vis || out.some(o => clash(o.b, b))) continue;
+          if (!b.vis || out.some(o => clash(o.b, b, gap))) continue;
           ok = { c, hide, name, b }; break;
         }
         if (ok) break;
@@ -173,10 +176,20 @@ function play(key, opts = {}) {
 }
 
 /* ---------- tapes ---------- */
+// le chat visé : la zone touchée, sinon la plus proche à moins de `near` vmin (petit doigt à côté)
+function catAt(x, y) {
+  let best = null, bd = SETTINGS.near * vmin();
+  for (const c of state.cats) {
+    if (c.found || !c.hit) continue;
+    const r = c.hit.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+    if (d <= bd && (!best || d < bd)) { best = c; bd = d; }
+  }
+  return best;
+}
 function tap(e) {
   if (state.screen !== 'play') return;
   const x = e.clientX, y = e.clientY;
-  const c = state.cats.find(c => { if (c.found || !c.hit) return false; const r = c.hit.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
+  const c = catAt(x, y);
   if (c) found(c); else ripple(x, y);
 }
 
@@ -271,9 +284,14 @@ document.addEventListener('click', e => {
 });
 
 // une tape = appui puis levée presque au même endroit ; un glisser du doigt ne trouve rien (et ne fait rien défiler)
-let press = null;
-view.addEventListener('pointerdown', e => { press = { x: e.clientX, y: e.clientY }; });
-view.addEventListener('pointerup', e => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 12) tap(e); press = null; });
+// (chaque doigt est suivi à part : une paume posée n'annule pas la tape ; petit dérapage permis : `slip`)
+const press = new Map();
+view.addEventListener('pointerdown', e => press.set(e.pointerId, { x: e.clientX, y: e.clientY }));
+view.addEventListener('pointerup', e => {
+  const p = press.get(e.pointerId); press.delete(e.pointerId);
+  if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) < Math.max(12, SETTINGS.slip * vmin())) tap({ clientX: p.x, clientY: p.y });
+});
+view.addEventListener('pointercancel', e => press.delete(e.pointerId));
 new ResizeObserver(fitSlots).observe(slotsEl);   // la barre change aussi quand le kit y range ses boutons
 
 /* tourner la tablette / redimensionner en pleine partie : image de l'orientation, recadrage, et les chats restants
@@ -298,4 +316,4 @@ route();
 if (window.TheaKit) TheaKit.dock($('.bar .kit'));
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
-window.__chat = { state, play, menu, layout, relayout, draw, SCENES, CHATS, SETTINGS };
+window.__chat = { state, play, menu, layout, relayout, draw, catAt, SCENES, CHATS, SETTINGS };

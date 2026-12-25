@@ -480,6 +480,9 @@ const SETTINGS = {
   teinte: 'saturate(.8) contrast(.9) brightness(.97)',   // filtre CSS par défaut (fondu dans la peinture) ; `teinte` d'un tableau le remplace
   hit: 12.5,        // zone de tape minimale (vmin ; ≥ 12 vmin, vérifié par le test)
   hitK: 1.3,        // zone de tape = 1,3 × le côté le plus long du chat (si plus grand)
+  near: 3.5,        // tolérance autour de la zone de tape (vmin) : un doigt juste à côté trouve le chat le plus proche
+  slip: 4,          // dérapage du doigt permis pendant une tape (vmin)
+  gap: 7,           // écart entre deux zones de tape (vmin) = 2 × `near` : deux chats ne se disputent jamais une tape ; se réduit seulement si le tableau est trop serré
   aide: 10,         // s sans rien trouver → le bouton d'aide 👆 bouge (l'aide ne vient jamais seule)
   glow: 18,         // diamètre de la lueur d'aide autour d'un chat (vmin)
 };

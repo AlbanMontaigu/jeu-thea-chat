@@ -71,7 +71,7 @@ const srv = http.createServer((req, res) => {
     t(new Set(I.names).size === N, `${L} ${N} robes différentes`);
     hits.forEach((h, i) => t(h.w >= 12 * vm - 0.5 && h.h >= 12 * vm - 0.5, `${L} zone de tape ${i} ≥ 12 vmin (${(h.w / vm).toFixed(1)})`));
     hits.forEach((h, i) => t(inside(h, view), `${L} zone de tape ${i} dans l'écran`));
-    hits.forEach((a, i) => hits.forEach((b, j) => { if (i < j) t(!inter(a, b), `${L} zones de tape ${i} et ${j} séparées`); }));
+    hits.forEach((a, i) => hits.forEach((b, j) => { if (i < j) t(Math.max(a.left - b.right, b.left - a.right, a.top - b.bottom, b.top - a.bottom) >= 7 * vm - 1, `${L} zones de tape ${i} et ${j} espacées (≥ 7 vmin)`); }));
     cats.forEach((c, i) => {
       t(inside(c, view), `${L} chat ${i} entier dans la partie visible`);
       t(c.h >= 8, `${L} chat ${i} pas minuscule (${c.h.toFixed(0)} px ; plancher minPx × k)`);
@@ -84,7 +84,15 @@ const srv = http.createServer((req, res) => {
     const i = await page.evaluate(() => __chat.state.cats.findIndex(c => !c.found));
     const name = await page.evaluate(i => __chat.state.cats[i].name, i);
     const h = await tapPoint(page, i);
-    await page.mouse.click(h.x, h.y);
+    // une tape sur deux tombe juste à côté de la zone (3 vmin) et dérape un peu : elle trouve quand même CE chat
+    const near = k % 2 === 0 ? await page.evaluate(i => {
+      const r = __chat.state.cats[i].hit.getBoundingClientRect(), v = document.querySelector('#view').getBoundingClientRect(), d = 3 * Math.min(innerWidth, innerHeight) / 100;
+      const right = r.right + d < v.right - 1;
+      return { x: right ? r.right + d : r.left - d, y: r.top + r.height / 2, d };
+    }, i) : null;
+    if (near) { await page.mouse.move(near.x, near.y); await page.mouse.down(); await page.mouse.move(near.x, near.y + near.d); await page.mouse.up(); }
+    else await page.mouse.click(h.x, h.y);
+    if (near) t(await page.evaluate(i => __chat.state.cats[i].found, i), `${L} tape juste à côté du chat ${k} : trouvé`);
     t(await until(page, n => __chat.state.found === n, k, 1500), `${L} chat ${k} trouvé`);
     t(await until(page, n => document.querySelectorAll('.slot.got').length === n, k, 3000), `${L} vignette ${k} arrivée dans la barre`);
     t(await page.evaluate(n => !document.querySelector(`.cat[data-name="${n}"]`), name), `${L} chat ${k} disparu du tableau`);
@@ -100,8 +108,8 @@ const srv = http.createServer((req, res) => {
 
     // tape à côté : rien (une onde, pas de trouvaille)
     const miss = await page.evaluate(() => {
-      const v = document.querySelector('#view').getBoundingClientRect(), hits = [...document.querySelectorAll('.hit')].map(h => h.getBoundingClientRect());
-      for (let y = v.top + 20; y < v.bottom - 10; y += 17) for (let x = 20; x < v.right - 20; x += 19) if (!hits.some(r => x > r.left - 8 && x < r.right + 8 && y > r.top - 8 && y < r.bottom + 8)) return { x, y };
+      const v = document.querySelector('#view').getBoundingClientRect(), hits = [...document.querySelectorAll('.hit')].map(h => h.getBoundingClientRect()), m = (__chat.SETTINGS.near + 1) * Math.min(innerWidth, innerHeight) / 100;
+      for (let y = v.top + 20; y < v.bottom - 10; y += 17) for (let x = 20; x < v.right - 20; x += 19) if (!hits.some(r => x > r.left - m && x < r.right + m && y > r.top - m && y < r.bottom + m)) return { x, y };
     });
     await page.mouse.click(miss.x, miss.y); await wait(80);
     t((await info(page)).found === 0, `${L0} tape à côté = rien`);

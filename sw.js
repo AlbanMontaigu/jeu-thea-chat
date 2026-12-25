@@ -1,6 +1,6 @@
 /* Mode hors ligne : garde tous les fichiers du jeu en cache.
    VERSION suit le numéro de build : écrite par jeux-thea/tools/build.py, jamais à la main. */
-const VERSION = 'chat-20261225-0112-f503f5';
+const VERSION = 'chat-20261225-1042-392320';
 const FILES = [
   './', './index.html', './style.css', './content.js', './game.js', './thea-kit.js',
   './vendor/gsap.min.js', './vendor/MotionPathPlugin.min.js',
