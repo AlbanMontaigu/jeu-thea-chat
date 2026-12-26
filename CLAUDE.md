@@ -9,7 +9,7 @@ En ligne sur https://thea.montaigu.org/chat/. Le genre « Find the Cat » : un g
 - `style.css` : barre du haut (kit + 10 cases ; grille posée par `fitSlots`, 1 ou 2 rangées), tableau, menu, fin.
 - `art/<tableau>/bg-l.webp` (2560×1429, q72), `bg-p.webp` (1600×2385, portrait repeint, q74) + `thumb.webp` ; `art/chats/*.webp` (36 chats détourés, 360 px ; têtes qui dépassent rognées au trait du rebord et à la largeur du chat).
 - `art-src/` (gitignoré) : consignes et images Gemini d'origine (`bg.png` paysage retenu, `bg-p.png` portrait, `bg-v*.png` écartés : chevaux de manège, tête de lion sur la fontaine), planches `spr/chats1.png`, `chats2.png`, `chats3.png` (+ `.txt`).
-- `tools/` : `play-check.js` (test), `shot.js` (captures), `perf-scenario.js` (mesure de fluidité, FRAMEWORK § 17), `gemini-img.py` / `cutout.py` (copies de `jeu-thea-cherche`), `make-sounds.py`, `make-icons.js`.
+- `tools/` : `play-check.js` (test), `appuis-check.js` (appuis, sans navigateur), `shot.js` (captures), `planche.py` (vignettes des cachettes), `perf-scenario.js` (mesure de fluidité, FRAMEWORK § 17), `gpt-img.py` (images peintes), `gemini-img.py` (secours) / `cutout.py` (copies de `jeu-thea-cherche`), `make-sounds.py`, `make-icons.js`.
 - `sounds/` : miaou ×3, pop, fête (synthèse, aucune voix). `sw.js` : hors ligne (`FILES` = tout ce qui est servi). `thea-kit.js` : copie du kit, ne pas modifier ici.
 
 ## Règles du moteur
@@ -25,7 +25,7 @@ En ligne sur https://thea.montaigu.org/chat/. Le genre « Find the Cat » : un g
 - `resize` (rotation, plein écran) → `relayout` : image de l'orientation, recadrage, `rearrange` replace les chats restants (mêmes robes ; au pire une robe change si aucune cachette visible ne l'accepte), les trouvés restent trouvés.
 - Pulsations sans fin (cartes de l'accueil, ▶️ de la fin, lueur de l'aide) : `pulse()` = animation du navigateur sur `scale`/`opacity` (pas de boucle GSAP `repeat: -1`, qui repeignait 110 tuiles/s), arrêtée par `own()`/`clearScope`.
 - Tout ce qu'un écran lance passe par `own()` et meurt au changement d'écran (`clearScope`). Attentes : `gsap.delayedCall`.
-- Indices : lueur large (`glow1` vmin) à 15 s sans trouver, resserrée à 30 s.
+- Aide : seulement sur le bouton 👆 (kit) : lueur de `glow` vmin + `TheaKit.show` sur un chat restant (le même jusqu'à ce qu'on le trouve) ; après `aide` s sans trouver, seul le bouton bouge.
 - Liens : `#s=<clé>` (tableau direct, pour le portail : un raccourci emoji par tableau) ; `#s=cour&all=1` met un chat sur **chaque** cachette visible (pour vérifier les cachettes).
 
 ## Ajouter un tableau
