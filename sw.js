@@ -1,8 +1,8 @@
-/* Mode hors ligne : garde tous les fichiers du jeu en cache.
+/* Mode hors ligne : les fichiers du jeu ; le code commun est dans thea-sw.js (source : jeux-thea).
    VERSION suit le numéro de build : écrite par jeux-thea/tools/build.py, jamais à la main. */
-const VERSION = 'chat-20261225-1042-392320';
+const VERSION = 'chat-20261226-1312-54c297';
 const FILES = [
-  './', './index.html', './style.css', './content.js', './game.js', './thea-kit.js',
+  './', './index.html', './style.css', './content.js', './game.js', './thea-kit.js', './thea-sw.js',
   './vendor/gsap.min.js', './vendor/MotionPathPlugin.min.js',
   './vendor/howler.core.min.js', './vendor/confetti.browser.js',
   './art/cour/bg-l.webp', './art/cour/bg-p.webp', './art/cour/thumb.webp', './art/marche/bg-l.webp', './art/marche/bg-p.webp', './art/marche/thumb.webp',
@@ -19,24 +19,4 @@ const FILES = [
   './sounds/miaou1.wav', './sounds/miaou2.wav', './sounds/miaou3.wav', './sounds/pop.wav', './sounds/fete.wav',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
 ];
-
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
-});
-
-self.addEventListener('activate', e => {
-  // seulement les caches de CE jeu (« <jeu>-<build> ») : tous les jeux partagent l'origine thea.montaigu.org (14/12/2026)
-  e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== VERSION && k.split('-')[0] === VERSION.split('-')[0]).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
-});
-
-// D'abord le réseau (dernière version), sinon le cache (hors ligne). Seulement nos propres fichiers.
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
-  e.respondWith(
-    fetch(e.request)
-      .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); return res; })
-      .catch(() => caches.match(e.request, { ignoreSearch: true }))
-  );
-});
+importScripts('./thea-sw.js');
